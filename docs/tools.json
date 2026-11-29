@@ -1,16 +1,16 @@
 {
   "package": "@cig-chat/mcp",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "counts": {
-    "tools": 258,
+    "tools": 284,
     "toolsets": 11,
-    "endpoints": 258,
+    "endpoints": 284,
     "byTier": {
-      "read": 90,
-      "write": 106,
-      "send": 17,
+      "read": 104,
+      "write": 111,
+      "send": 23,
       "broadcast": 8,
-      "destructive": 37
+      "destructive": 38
     }
   },
   "toolsets": [
@@ -19,14 +19,14 @@
       "label": "Subscribers",
       "labelHe": "מנויים",
       "description": "Find, create and update subscribers; tags, labels, fields, opt-in state.",
-      "toolCount": 40
+      "toolCount": 43
     },
     {
       "id": "flow",
       "label": "Flow",
       "labelHe": "תזרים",
       "description": "Sub-flows, tags, user fields, bot fields, shortcuts, closing notes, segments.",
-      "toolCount": 44
+      "toolCount": 47
     },
     {
       "id": "conversations",
@@ -47,7 +47,7 @@
       "label": "Messaging",
       "labelHe": "שליחה",
       "description": "Send to one subscriber, or broadcast to many. Handle with care.",
-      "toolCount": 24
+      "toolCount": 26
     },
     {
       "id": "shop",
@@ -60,15 +60,15 @@
       "id": "team",
       "label": "Team",
       "labelHe": "צוות",
-      "description": "Ticket lists, team labels and agent groups.",
-      "toolCount": 19
+      "description": "Ticket lists, team labels, agent groups, bookings and booking services.",
+      "toolCount": 31
     },
     {
       "id": "ai",
       "label": "AI",
       "labelHe": "בינה מלאכותית",
       "description": "AI agents and tasks, provider settings, OpenAI embeddings.",
-      "toolCount": 21
+      "toolCount": 26
     },
     {
       "id": "integrations",
@@ -82,7 +82,7 @@
       "label": "Workspace",
       "labelHe": "סביבת עבודה",
       "description": "Workspace settings, members, analytics and account info.",
-      "toolCount": 18
+      "toolCount": 19
     },
     {
       "id": "templates",
@@ -325,6 +325,20 @@
       "description": "Get list of ai agents by flow"
     },
     {
+      "name": "cigchat_flow_ai_function_info",
+      "toolset": "ai",
+      "tier": "read",
+      "endpoint": "POST /flow/ai-function-info",
+      "description": "Scope required: read_sub_flows. Locked function details are hidden."
+    },
+    {
+      "name": "cigchat_flow_ai_functions",
+      "toolset": "ai",
+      "tier": "read",
+      "endpoint": "GET /flow/ai-functions",
+      "description": "Scope required: read_sub_flows. Lists AI Functions in the current flow."
+    },
+    {
       "name": "cigchat_flow_ai_mcp_server_list_tools",
       "toolset": "ai",
       "tier": "read",
@@ -372,6 +386,13 @@
       "tier": "read",
       "endpoint": "GET /flow/conversations/data",
       "description": "Get the flow conversation data, by default it only return the closed conversations"
+    },
+    {
+      "name": "cigchat_flow_create_ai_agent",
+      "toolset": "ai",
+      "tier": "write",
+      "endpoint": "POST /flow/create-ai-agent",
+      "description": "Scope required: Manage Flow. AI Functions are identified by ai_function_ns."
     },
     {
       "name": "cigchat_flow_create_ai_mcp_server",
@@ -507,6 +528,13 @@
       "description": "Get error logs for the current flow."
     },
     {
+      "name": "cigchat_flow_get_default_reply",
+      "toolset": "flow",
+      "tier": "read",
+      "endpoint": "GET /flow/get-default-reply",
+      "description": "Get keywords Default Reply settings"
+    },
+    {
       "name": "cigchat_flow_inbound_webhooks",
       "toolset": "flow",
       "tier": "read",
@@ -542,6 +570,13 @@
       "description": "update multiple bot fields value by field name, up to 20 bot fields"
     },
     {
+      "name": "cigchat_flow_set_default_reply",
+      "toolset": "flow",
+      "tier": "write",
+      "endpoint": "POST /flow/set-default-reply",
+      "description": "Set keywords Default Reply, status available values: active , inactive . Use sub_flow_ns to goto sub flow, use main for main flow, use empty string to remove sub flow"
+    },
+    {
       "name": "cigchat_flow_set_default_start_flow",
       "toolset": "flow",
       "tier": "write",
@@ -567,7 +602,7 @@
       "toolset": "flow",
       "tier": "write",
       "endpoint": "POST /flow/settings/set-audio-transcription",
-      "description": "Set audio transcription, available values: none,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-2.5-flash,gemini-3-flash-preview"
+      "description": "Set audio transcription, available values: none,gpt-transcribe,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-3.5-flash-lite,gemini-3-flash-preview,ainvented"
     },
     {
       "name": "cigchat_flow_settings_set_default_ai_provider",
@@ -591,11 +626,25 @@
       "description": "Get list of template installs in this flow"
     },
     {
+      "name": "cigchat_flow_update_ai_agent",
+      "toolset": "ai",
+      "tier": "write",
+      "endpoint": "PUT /flow/update-ai-agent",
+      "description": "Scope required: Manage Flow. Supplied fields are updated; ai_function_list replaces the existing list. Locked agents cannot be updated."
+    },
+    {
       "name": "cigchat_flow_update_ai_agent_provider",
       "toolset": "ai",
       "tier": "write",
       "endpoint": "POST /flow/update-ai-agent-provider",
       "description": "update Ai Agent provider and model, available ai_provider: openai, openai-responses, deepseek, xai, xai-responses, claude, gemini, groq, ainvented"
+    },
+    {
+      "name": "cigchat_flow_update_ai_function",
+      "toolset": "ai",
+      "tier": "write",
+      "endpoint": "PUT /flow/update-ai-function",
+      "description": "Scope required: write_sub_flows. Only supplied description and function_prompt fields are updated. Locked functions cannot be updated."
     },
     {
       "name": "cigchat_flow_update_ai_mcp_server",
@@ -640,11 +689,25 @@
       "description": "Get list of user fields by flow"
     },
     {
+      "name": "cigchat_flow_whatsapp_cloud_health_status",
+      "toolset": "flow",
+      "tier": "read",
+      "endpoint": "GET /flow/whatsapp-cloud/health-status",
+      "description": "Returns the health status for the WhatsApp Cloud number linked to the current flow."
+    },
+    {
       "name": "cigchat_get_ai_mcp_server",
       "toolset": "ai",
       "tier": "read",
       "endpoint": "GET /flow/ai-mcp-servers/{id}",
       "description": "Get an MCP server from the current flow"
+    },
+    {
+      "name": "cigchat_get_broadcast",
+      "toolset": "messaging",
+      "tier": "read",
+      "endpoint": "GET /subscriber/broadcast",
+      "description": "Get one broadcast in the current flow, including the same counts and message statistics as the broadcast list."
     },
     {
       "name": "cigchat_get_closing_note",
@@ -766,11 +829,18 @@
       "description": "Get MCP servers for the current flow"
     },
     {
+      "name": "cigchat_list_broadcast_recipients",
+      "toolset": "messaging",
+      "tier": "read",
+      "endpoint": "GET /subscriber/broadcast/recipients",
+      "description": "Scopes required: (Send Message, Read Subscriber Data) List the available recipient records in the current flow. Times use workspace time; recipient records are subject to the 30-day cleanup. A missing subscriber has a null name and phone. Filters match exactly and may be combined."
+    },
+    {
       "name": "cigchat_list_broadcasts",
       "toolset": "messaging",
       "tier": "read",
       "endpoint": "GET /subscriber/broadcasts",
-      "description": "Get broadcasts in the current flow. Filter by the stored broadcast status when required."
+      "description": "Get broadcasts in the current flow. Filter by the stored broadcast status when required. message_stats counts recipients by message status: receivers, sent, delivered, read, replied, failed (rejected by the channel) and opted_out; it is null for a broadcast without delivery data. sent_count and failed_count are the broadcast status: recipients processed and recipients not sent."
     },
     {
       "name": "cigchat_list_closing_notes",
@@ -1459,6 +1529,13 @@
       "description": "Clear multiple subscriber user fields, up to 20 user fields"
     },
     {
+      "name": "cigchat_subscriber_closing_notes",
+      "toolset": "subscribers",
+      "tier": "read",
+      "endpoint": "GET /subscriber/closing_notes",
+      "description": "Get subscriber closing-note assignments for the current flow."
+    },
+    {
       "name": "cigchat_subscriber_create",
       "toolset": "subscribers",
       "tier": "write",
@@ -1485,6 +1562,13 @@
       "tier": "write",
       "endpoint": "DELETE /subscriber/empty-cart",
       "description": "Empty subscriber shopping cart items"
+    },
+    {
+      "name": "cigchat_subscriber_labels",
+      "toolset": "subscribers",
+      "tier": "read",
+      "endpoint": "GET /subscriber/labels",
+      "description": "Get subscriber label assignments for the current flow."
     },
     {
       "name": "cigchat_subscriber_log_custom_event",
@@ -1620,6 +1704,13 @@
       "description": "Subscribe to bot"
     },
     {
+      "name": "cigchat_subscriber_tags",
+      "toolset": "subscribers",
+      "tier": "read",
+      "endpoint": "GET /subscriber/tags",
+      "description": "Get subscriber tag assignments for the current flow."
+    },
+    {
       "name": "cigchat_subscriber_unassign_agent",
       "toolset": "subscribers",
       "tier": "write",
@@ -1662,6 +1753,41 @@
       "description": "Get list of Agent Groups"
     },
     {
+      "name": "cigchat_team_booking",
+      "toolset": "team",
+      "tier": "read",
+      "endpoint": "GET /team/booking/{id}",
+      "description": "Get a Booking"
+    },
+    {
+      "name": "cigchat_team_booking_service",
+      "toolset": "team",
+      "tier": "read",
+      "endpoint": "GET /team/booking-service/{id}",
+      "description": "Get booking service opening hours, settings, reminders and follow-ups"
+    },
+    {
+      "name": "cigchat_team_booking_service_available_slots",
+      "toolset": "team",
+      "tier": "read",
+      "endpoint": "GET /team/booking-service/{id}/available-slots",
+      "description": "Get the start times of a booking service that still have a seat, in UTC. Start times beyond the service's booking window are not returned"
+    },
+    {
+      "name": "cigchat_team_booking_services",
+      "toolset": "team",
+      "tier": "read",
+      "endpoint": "GET /team/booking-services",
+      "description": "Get list of Booking Services"
+    },
+    {
+      "name": "cigchat_team_bookings",
+      "toolset": "team",
+      "tier": "read",
+      "endpoint": "GET /team/bookings",
+      "description": "Get list of Bookings, ordered by id"
+    },
+    {
       "name": "cigchat_team_bot_users",
       "toolset": "workspace",
       "tier": "read",
@@ -1669,11 +1795,32 @@
       "description": "Get list of bot users by seaching for name, phone, email and so on."
     },
     {
+      "name": "cigchat_team_cancel_booking",
+      "toolset": "team",
+      "tier": "send",
+      "endpoint": "POST /team/cancel-booking/{id}",
+      "description": "Cancel a Booking"
+    },
+    {
+      "name": "cigchat_team_confirm_booking",
+      "toolset": "team",
+      "tier": "send",
+      "endpoint": "POST /team/confirm-booking/{id}",
+      "description": "Confirm a pending Booking"
+    },
+    {
       "name": "cigchat_team_create_agent_group",
       "toolset": "team",
       "tier": "write",
       "endpoint": "POST /team/create-agent-group",
       "description": "create new agent group"
+    },
+    {
+      "name": "cigchat_team_create_booking",
+      "toolset": "team",
+      "tier": "send",
+      "endpoint": "POST /team/create-booking",
+      "description": "Create a Booking. The start time must be one of the service's free times (see available-slots) unless outside_hours is true. Creating fires the same triggers, reminders and Google Calendar write as a booking made in the chat. When status is not sent it follows the service's Requires confirmation: pending when on, confirmed when off"
     },
     {
       "name": "cigchat_team_create_label",
@@ -1688,6 +1835,13 @@
       "tier": "destructive",
       "endpoint": "DELETE /team/delete-agent-group/{id}",
       "description": "Delete agent group"
+    },
+    {
+      "name": "cigchat_team_delete_booking",
+      "toolset": "team",
+      "tier": "destructive",
+      "endpoint": "DELETE /team/delete-booking/{id}",
+      "description": "Delete a Booking. A delete fires no event"
     },
     {
       "name": "cigchat_team_delete_label",
@@ -1723,6 +1877,20 @@
       "tier": "read",
       "endpoint": "GET /team/labels",
       "description": "Get list of labels"
+    },
+    {
+      "name": "cigchat_team_mark_booking_completed",
+      "toolset": "team",
+      "tier": "send",
+      "endpoint": "POST /team/mark-booking-completed/{id}",
+      "description": "Mark a Booking as completed"
+    },
+    {
+      "name": "cigchat_team_mark_booking_no_show",
+      "toolset": "team",
+      "tier": "send",
+      "endpoint": "POST /team/mark-booking-no-show/{id}",
+      "description": "Mark a Booking as no show. A completed Booking can still be marked"
     },
     {
       "name": "cigchat_team_members",
@@ -1809,6 +1977,13 @@
       "description": "update agent group members"
     },
     {
+      "name": "cigchat_team_update_booking",
+      "toolset": "team",
+      "tier": "send",
+      "endpoint": "PUT /team/update-booking/{id}",
+      "description": "Reschedule a Booking with start_time (status, reschedule_reason and notes go with the reschedule), and or change its location and metadata. Notes without a start_time are rejected. Changing metadata or location fires no event"
+    },
+    {
       "name": "cigchat_template_generate_one_time_link",
       "toolset": "templates",
       "tier": "write",
@@ -1828,6 +2003,13 @@
       "tier": "write",
       "endpoint": "PUT /shop/product-tags/{tagId}/update",
       "description": "Update tag name."
+    },
+    {
+      "name": "cigchat_update_team_info",
+      "toolset": "workspace",
+      "tier": "write",
+      "endpoint": "PUT /team-info",
+      "description": "Update either or both workspace fields. Set image to null to restore the default avatar."
     },
     {
       "name": "cigchat_user_change_password",

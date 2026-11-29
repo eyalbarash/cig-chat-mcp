@@ -99,6 +99,23 @@
             "title": "AI Agent Ns",
             "type": "string"
           },
+          "ai_function_list": {
+            "description": "AI Function namespaces, or locked",
+            "oneOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "enum": [
+                  "locked"
+                ],
+                "type": "string"
+              }
+            ]
+          },
           "ai_mcp_list": {
             "description": "Ids of the MCP servers attached to this agent",
             "items": {
@@ -136,6 +153,14 @@
             "title": "ID",
             "type": "string"
           },
+          "information": {
+            "description": "Product & Service Information, or locked",
+            "type": "string"
+          },
+          "limitations": {
+            "description": "Constraints, or locked",
+            "type": "string"
+          },
           "max_tokens": {
             "description": "Max number of Tokens",
             "example": "500",
@@ -146,6 +171,28 @@
             "description": "AI Agent name",
             "title": "Name",
             "type": "string"
+          },
+          "roles": {
+            "description": "Persona & Role, or locked",
+            "type": "string"
+          },
+          "skills": {
+            "description": "Skills, or locked",
+            "type": "string"
+          },
+          "wrap_system_prompt": {
+            "description": "Whether the system prompt is wrapped; locked when the agent is locked",
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "enum": [
+                  "locked"
+                ],
+                "type": "string"
+              }
+            ]
           }
         },
         "title": "Ai Agent",
@@ -171,6 +218,60 @@
         "xml": {
           "name": "AiAgentResource"
         }
+      },
+      "AiFunctionResource": {
+        "description": "AI Function resource",
+        "properties": {
+          "data": {
+            "properties": {
+              "ai_function_ns": {
+                "type": "string"
+              },
+              "description": {
+                "description": "Included in detail responses; locked when protected",
+                "type": "string"
+              },
+              "flow_ns": {
+                "type": "string"
+              },
+              "function_params": {
+                "description": "Included in detail responses; locked when protected",
+                "oneOf": [
+                  {
+                    "items": {
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "function_prompt": {
+                "description": "Included in detail responses; locked when protected",
+                "type": "string"
+              },
+              "id": {
+                "type": "integer"
+              },
+              "is_locked": {
+                "description": "Included in detail responses",
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "success_sub_flow_ns": {
+                "description": "Included in detail responses; locked when protected",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "title": "AiFunctionResource",
+        "type": "object"
       },
       "AiMcpServer": {
         "description": "Flow MCP server model",
@@ -340,6 +441,312 @@
         "type": "object",
         "xml": {
           "name": "AiTaskResource"
+        }
+      },
+      "Booking": {
+        "description": "Booking model",
+        "properties": {
+          "booking_service_id": {
+            "description": "Booking Service Id",
+            "title": "Booking Service Id",
+            "type": "integer"
+          },
+          "cancellation_reason": {
+            "description": "Cancellation reason",
+            "title": "Cancellation Reason",
+            "type": "string"
+          },
+          "cancelled_at": {
+            "description": "UTC, ISO 8601, null when not cancelled",
+            "title": "Cancelled At",
+            "type": "string"
+          },
+          "channel": {
+            "description": "Channel of the contact, empty when the contact was deleted",
+            "title": "Channel",
+            "type": "string"
+          },
+          "contact": {
+            "description": "user_ns, name and phone of the contact. name and phone are empty when the contact was deleted",
+            "example": {
+              "name": "Ada Lovelace",
+              "phone": "61400000001",
+              "user_ns": "f1u1"
+            },
+            "title": "Contact",
+            "type": "object"
+          },
+          "created_at": {
+            "description": "UTC, ISO 8601",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_from": {
+            "description": "livechat (agent), api (api) or flow (anything else)",
+            "title": "Created From",
+            "type": "string"
+          },
+          "duration": {
+            "description": "Duration in minutes",
+            "title": "Duration",
+            "type": "integer"
+          },
+          "end_time": {
+            "description": "UTC, ISO 8601",
+            "title": "End Time",
+            "type": "string"
+          },
+          "flow_ns": {
+            "description": "Bot the booking belongs to",
+            "title": "Flow Ns",
+            "type": "string"
+          },
+          "id": {
+            "description": "Booking Id",
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "description": "Location",
+            "title": "Location",
+            "type": "string"
+          },
+          "manage_booking_link": {
+            "description": "Link where the contact manages the booking",
+            "title": "Manage Booking Link",
+            "type": "string"
+          },
+          "metadata": {
+            "description": "Raw stored string. The booking page saves it as JSON; its email and phone keys feed the Google Calendar invite, the booking report and the triggers",
+            "title": "Metadata",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes written when the booking was created",
+            "title": "Notes",
+            "type": "string"
+          },
+          "rating": {
+            "description": "Rating given by the contact, null when not rated",
+            "title": "Rating",
+            "type": "integer"
+          },
+          "reschedule_count": {
+            "description": "How many times the booking was rescheduled",
+            "title": "Reschedule Count",
+            "type": "integer"
+          },
+          "reschedule_reason": {
+            "description": "Reschedule reason",
+            "title": "Reschedule Reason",
+            "type": "string"
+          },
+          "rescheduled_at": {
+            "description": "UTC, ISO 8601, null when never rescheduled",
+            "title": "Rescheduled At",
+            "type": "string"
+          },
+          "service_uid": {
+            "description": "Booking Service uid, empty when the service was deleted",
+            "title": "Service Uid",
+            "type": "string"
+          },
+          "source": {
+            "description": "Raw source of the booking, for example agent, api, web_form or the name of a flow",
+            "title": "Source",
+            "type": "string"
+          },
+          "start_time": {
+            "description": "UTC, ISO 8601",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "status": {
+            "description": "pending, confirmed, in_progress, cancelled, completed, no_show or inactive",
+            "title": "Status",
+            "type": "string"
+          },
+          "timezone": {
+            "description": "Timezone of the Booking Service, empty when the service was deleted",
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "UTC, ISO 8601",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "title": "Booking",
+        "type": "object",
+        "xml": {
+          "name": "Booking"
+        }
+      },
+      "BookingResource": {
+        "description": "Booking resource",
+        "properties": {
+          "data": {
+            "description": "Data wrapper",
+            "items": {
+              "$ref": "#/components/schemas/Booking"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "title": "BookingResource",
+        "type": "object",
+        "xml": {
+          "name": "BookingResource"
+        }
+      },
+      "BookingService": {
+        "description": "Booking Service model",
+        "properties": {
+          "ask_cancel_reason": {
+            "description": "Only in the single service response",
+            "title": "Ask Cancel Reason",
+            "type": "boolean"
+          },
+          "ask_fields": {
+            "description": "Only in the single service response. Fields the booking page asks for",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ask Fields",
+            "type": "array"
+          },
+          "description": {
+            "description": "Only in the single service response",
+            "title": "Description",
+            "type": "string"
+          },
+          "duration": {
+            "description": "Duration in minutes",
+            "title": "Duration",
+            "type": "integer"
+          },
+          "followups": {
+            "description": "Only in the single service response. sequence, title, description, is_active, days, hours, minutes",
+            "items": {
+              "type": "object"
+            },
+            "title": "Follow-ups",
+            "type": "array"
+          },
+          "id": {
+            "description": "Booking Service Id",
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "description": "Active (1), Inactive (0)",
+            "title": "Is Active",
+            "type": "integer"
+          },
+          "min_notice": {
+            "description": "Only in the single service response. Minimum minutes between now and a slot",
+            "title": "Min Notice",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Booking Service name",
+            "title": "Name",
+            "type": "string"
+          },
+          "one_per_contact": {
+            "description": "Only in the single service response. A contact can hold one seat of a start time",
+            "title": "One Per Contact",
+            "type": "boolean"
+          },
+          "reminders": {
+            "description": "Only in the single service response. sequence, title, description, is_active, days, hours, minutes",
+            "items": {
+              "type": "object"
+            },
+            "title": "Reminders",
+            "type": "array"
+          },
+          "requires_confirmation": {
+            "description": "Only in the single service response. New bookings start as pending",
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "seats": {
+            "description": "Only in the single service response. Bookings a start time can hold",
+            "title": "Seats",
+            "type": "integer"
+          },
+          "service_uid": {
+            "description": "Booking Service uid",
+            "title": "Service Uid",
+            "type": "string"
+          },
+          "slot_interval": {
+            "description": "Only in the single service response. Minutes between two slot starts",
+            "title": "Slot Interval",
+            "type": "integer"
+          },
+          "theme": {
+            "description": "Only in the single service response. style, color and icon of the booking page",
+            "title": "Theme",
+            "type": "object"
+          },
+          "timezone": {
+            "description": "Only in the single service response. Timezone the weekly hours are read in",
+            "title": "Timezone",
+            "type": "string"
+          },
+          "weekly_hours": {
+            "description": "Only in the single service response. Weekday (0 = Sunday to 6 = Saturday) => list of opening ranges",
+            "example": {
+              "1": [
+                {
+                  "end": "17:00",
+                  "start": "09:00"
+                }
+              ]
+            },
+            "title": "Weekly Hours",
+            "type": "object"
+          },
+          "window_days": {
+            "description": "Only in the single service response. How many days ahead a booking can be made",
+            "title": "Window Days",
+            "type": "integer"
+          },
+          "working_days": {
+            "description": "Weekdays (0 = Sunday to 6 = Saturday) that have opening hours",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Working Days",
+            "type": "array"
+          }
+        },
+        "title": "Booking Service",
+        "type": "object",
+        "xml": {
+          "name": "Booking Service"
+        }
+      },
+      "BookingServiceResource": {
+        "description": "Booking Service resource",
+        "properties": {
+          "data": {
+            "description": "Data wrapper",
+            "items": {
+              "$ref": "#/components/schemas/BookingService"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "title": "BookingServiceResource",
+        "type": "object",
+        "xml": {
+          "name": "BookingServiceResource"
         }
       },
       "BotConversationDataResource": {
@@ -2501,6 +2908,136 @@
           "name": "SubFlowResource"
         }
       },
+      "SubscriberClosingNoteResource": {
+        "description": "A subscriber closing-note assignment",
+        "properties": {
+          "agent_id": {
+            "example": 7,
+            "type": "integer"
+          },
+          "attachment": {
+            "example": "https://example.com/attachment.pdf",
+            "type": "string"
+          },
+          "conv_id": {
+            "example": 42,
+            "type": "integer"
+          },
+          "created_at": {
+            "example": "2026-10-18T09:30:00+11:00",
+            "format": "date-time",
+            "type": "string"
+          },
+          "flow_ns": {
+            "example": "f123",
+            "type": "string"
+          },
+          "id": {
+            "example": 201,
+            "type": "integer"
+          },
+          "note_id": {
+            "example": 15,
+            "type": "integer"
+          },
+          "note_name": {
+            "example": "Resolved",
+            "type": "string"
+          },
+          "note_ns": {
+            "example": "f123cn15",
+            "type": "string"
+          },
+          "summary": {
+            "example": "Issue fixed",
+            "type": "string"
+          },
+          "user_id": {
+            "example": "channel-user-id",
+            "type": "string"
+          },
+          "user_ns": {
+            "example": "f123u456",
+            "type": "string"
+          }
+        },
+        "title": "SubscriberClosingNoteResource",
+        "type": "object"
+      },
+      "SubscriberLabelResource": {
+        "description": "A subscriber label assignment",
+        "properties": {
+          "conv_id": {
+            "example": 42,
+            "type": "integer"
+          },
+          "flow_ns": {
+            "example": "f123",
+            "type": "string"
+          },
+          "id": {
+            "example": 101,
+            "type": "integer"
+          },
+          "label_color": {
+            "example": "#F59E0B",
+            "type": "string"
+          },
+          "label_id": {
+            "example": 9,
+            "type": "integer"
+          },
+          "label_name": {
+            "example": "Priority",
+            "type": "string"
+          },
+          "user_id": {
+            "example": "channel-user-id",
+            "type": "string"
+          },
+          "user_ns": {
+            "example": "f123u456",
+            "type": "string"
+          }
+        },
+        "title": "SubscriberLabelResource",
+        "type": "object"
+      },
+      "SubscriberTagResource": {
+        "description": "A subscriber tag assignment",
+        "properties": {
+          "conv_id": {
+            "example": 42,
+            "type": "integer"
+          },
+          "flow_ns": {
+            "example": "f123",
+            "type": "string"
+          },
+          "id": {
+            "example": 101,
+            "type": "integer"
+          },
+          "tag_name": {
+            "example": "VIP",
+            "type": "string"
+          },
+          "tag_ns": {
+            "example": "f123t789",
+            "type": "string"
+          },
+          "user_id": {
+            "example": "channel-user-id",
+            "type": "string"
+          },
+          "user_ns": {
+            "example": "f123u456",
+            "type": "string"
+          }
+        },
+        "title": "SubscriberTagResource",
+        "type": "object"
+      },
       "SystemField": {
         "description": "Flow System Field model",
         "properties": {
@@ -3640,13 +4177,45 @@
         "operationId": "AnalyticsFlowAgentSummary",
         "parameters": [
           {
-            "description": "Available ranges: <code>yesterday</code> (default), <code>last_7_days</code>, <code>last_week</code>, <code>last_30_days</code>, <code>last_month</code>, <code>last_3_months</code>",
+            "description": "Select custom to specify start_date and end_date. Preset ranges cannot be combined with dates.",
             "example": "yesterday",
             "in": "query",
             "name": "range",
             "required": false,
             "schema": {
+              "default": "yesterday",
+              "enum": [
+                "yesterday",
+                "last_7_days",
+                "last_week",
+                "last_30_days",
+                "last_month",
+                "last_3_months",
+                "custom"
+              ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive first summary date (YYYY-MM-DD). Required with range=custom and end_date.",
+            "in": "query",
+            "name": "start_date",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string",
+              "x-placeholder": "2026-11-01"
+            }
+          },
+          {
+            "description": "Inclusive last summary date (YYYY-MM-DD). Required with range=custom and start_date; must not precede start_date.",
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string",
+              "x-placeholder": "2026-11-26"
             }
           },
           {
@@ -3693,13 +4262,45 @@
         "operationId": "AnalyticsFlowSummary",
         "parameters": [
           {
-            "description": "Available ranges: <code>yesterday</code> (default), <code>last_7_days</code>, <code>last_week</code>, <code>last_30_days</code>, <code>last_month</code>, <code>last_3_months</code>",
+            "description": "Select custom to specify start_date and end_date. Preset ranges cannot be combined with dates.",
             "example": "yesterday",
             "in": "query",
             "name": "range",
             "required": false,
             "schema": {
+              "default": "yesterday",
+              "enum": [
+                "yesterday",
+                "last_7_days",
+                "last_week",
+                "last_30_days",
+                "last_month",
+                "last_3_months",
+                "custom"
+              ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive first summary date (YYYY-MM-DD). Required with range=custom and end_date.",
+            "in": "query",
+            "name": "start_date",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string",
+              "x-placeholder": "2026-11-01"
+            }
+          },
+          {
+            "description": "Inclusive last summary date (YYYY-MM-DD). Required with range=custom and start_date; must not precede start_date.",
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string",
+              "x-placeholder": "2026-11-26"
             }
           },
           {
@@ -4219,6 +4820,123 @@
           }
         },
         "summary": "",
+        "tags": [
+          "Flow AI Hub"
+        ]
+      }
+    },
+    "/flow/ai-function-info": {
+      "post": {
+        "description": "Scope required: read_sub_flows. Locked function details are hidden.",
+        "operationId": "flowViewAiFunctionInfo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ai_function_ns": {
+                    "example": "f123af456",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ai_function_ns"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiFunctionResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "View AI Function details",
+        "tags": [
+          "Flow AI Hub"
+        ]
+      }
+    },
+    "/flow/ai-functions": {
+      "get": {
+        "description": "Scope required: read_sub_flows. Lists AI Functions in the current flow.",
+        "operationId": "flowAiFunctions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ai_function_ns",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiFunctionResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "List AI Functions",
         "tags": [
           "Flow AI Hub"
         ]
@@ -4942,6 +5660,98 @@
         "summary": "",
         "tags": [
           "Flow Conversation"
+        ]
+      }
+    },
+    "/flow/create-ai-agent": {
+      "post": {
+        "description": "Scope required: Manage Flow. AI Functions are identified by ai_function_ns.",
+        "operationId": "flowCreateAiAgent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ai_function_list": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "ai_model": {
+                    "type": "string"
+                  },
+                  "ai_provider": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "information": {
+                    "description": "Product & Service Information",
+                    "maxLength": 20000,
+                    "type": "string"
+                  },
+                  "limitations": {
+                    "description": "Constraints",
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "max_tokens": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "roles": {
+                    "description": "Persona & Role",
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "skills": {
+                    "maxLength": 20000,
+                    "type": "string"
+                  },
+                  "wrap_system_prompt": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiAgentResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "Create an AI Agent",
+        "tags": [
+          "Flow AI Hub"
         ]
       }
     },
@@ -6213,6 +7023,58 @@
         ]
       }
     },
+    "/flow/get-default-reply": {
+      "get": {
+        "description": "<code>Scope required: (Manage Flow)</code><br><br>Get keywords Default Reply settings",
+        "operationId": "flowGetDefaultReply",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "status": {
+                          "description": "active or inactive",
+                          "example": "active",
+                          "type": "string"
+                        },
+                        "sub_flow_ns": {
+                          "example": "main",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "status": {
+                      "example": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Flow"
+        ]
+      }
+    },
     "/flow/inbound-webhooks": {
       "get": {
         "description": "<code>Scope required: (Manage Flow)</code><br><br>Get list of inbound webhooks by flow",
@@ -6573,6 +7435,63 @@
         ]
       }
     },
+    "/flow/set-default-reply": {
+      "post": {
+        "description": "<code>Scope required: (Manage Flow)</code><br><br>Set keywords Default Reply, <code>status</code> available values: <code>active</code>, <code>inactive</code>. Use sub_flow_ns to goto sub flow, use <code>main</code> for main flow, use empty string to remove sub flow",
+        "operationId": "flowSetDefaultReply",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "status": {
+                    "description": "active or inactive",
+                    "example": "active",
+                    "type": "string"
+                  },
+                  "sub_flow_ns": {
+                    "example": "main",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseOk"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Flow"
+        ]
+      }
+    },
     "/flow/set-default-start-flow": {
       "post": {
         "description": "<code>Scope required: (Manage Flow)</code><br><br>Set default bot start flow, use <code>main</code> to reset the start flow to main flow",
@@ -6688,7 +7607,7 @@
                     "data": {
                       "properties": {
                         "ai_model": {
-                          "example": "gpt-5",
+                          "example": "gpt-6-luna",
                           "type": "string"
                         },
                         "ai_provider": {
@@ -6728,7 +7647,7 @@
     },
     "/flow/settings/set-audio-transcription": {
       "post": {
-        "description": "<code>Scope required: (Manage Flow)</code><br><br>Set audio transcription, available values: none,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-2.5-flash,gemini-3-flash-preview",
+        "description": "<code>Scope required: (Manage Flow)</code><br><br>Set audio transcription, available values: none,gpt-transcribe,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-3.5-flash-lite,gemini-3-flash-preview,ainvented",
         "operationId": "flowSetAudioTranscription",
         "requestBody": {
           "content": {
@@ -6787,7 +7706,7 @@
               "schema": {
                 "properties": {
                   "ai_model": {
-                    "example": "gpt-4o-mini",
+                    "example": "gpt-6-luna",
                     "type": "string"
                   },
                   "ai_provider": {
@@ -7125,6 +8044,102 @@
         ]
       }
     },
+    "/flow/update-ai-agent": {
+      "put": {
+        "description": "Scope required: Manage Flow. Supplied fields are updated; ai_function_list replaces the existing list. Locked agents cannot be updated.",
+        "operationId": "flowUpdateAiAgent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ai_agent_ns": {
+                    "example": "f123ag456",
+                    "type": "string"
+                  },
+                  "ai_function_list": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "ai_model": {
+                    "type": "string"
+                  },
+                  "ai_provider": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "information": {
+                    "description": "Product & Service Information",
+                    "maxLength": 20000,
+                    "type": "string"
+                  },
+                  "limitations": {
+                    "description": "Constraints",
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "max_tokens": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "roles": {
+                    "description": "Persona & Role",
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "skills": {
+                    "maxLength": 20000,
+                    "type": "string"
+                  },
+                  "wrap_system_prompt": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ai_agent_ns"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiAgentResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "Update an AI Agent",
+        "tags": [
+          "Flow AI Hub"
+        ]
+      }
+    },
     "/flow/update-ai-agent-provider": {
       "post": {
         "description": "<code>Scope required: (Manage Flow)</code><br><br>update Ai Agent provider and model, available ai_provider: openai, openai-responses, deepseek, xai, xai-responses, claude, gemini, groq, ainvented",
@@ -7139,7 +8154,7 @@
                     "type": "string"
                   },
                   "ai_model": {
-                    "example": "gpt-4o-mini",
+                    "example": "gpt-6-luna",
                     "type": "string"
                   },
                   "ai_provider": {
@@ -7195,6 +8210,65 @@
           }
         },
         "summary": "",
+        "tags": [
+          "Flow AI Hub"
+        ]
+      }
+    },
+    "/flow/update-ai-function": {
+      "put": {
+        "description": "Scope required: write_sub_flows. Only supplied description and function_prompt fields are updated. Locked functions cannot be updated.",
+        "operationId": "flowUpdateAiFunction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ai_function_ns": {
+                    "example": "f123af456",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "function_prompt": {
+                    "maxLength": 5000,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ai_function_ns"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiFunctionResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "Update an AI Function",
         "tags": [
           "Flow AI Hub"
         ]
@@ -7303,7 +8377,7 @@
               "schema": {
                 "properties": {
                   "ai_model": {
-                    "example": "gpt-4o-mini",
+                    "example": "gpt-6-luna",
                     "type": "string"
                   },
                   "ai_provider": {
@@ -7609,6 +8683,79 @@
         "summary": "",
         "tags": [
           "Flow User Field"
+        ]
+      }
+    },
+    "/flow/whatsapp-cloud/health-status": {
+      "get": {
+        "description": "Returns the health status for the WhatsApp Cloud number linked to the current flow.",
+        "operationId": "flowWhatsappCloudHealthStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code_verification_status": "EXPIRED",
+                  "health_status": {
+                    "can_send_message": "AVAILABLE",
+                    "entities": [
+                      {
+                        "can_send_message": "AVAILABLE",
+                        "entity_type": "PHONE_NUMBER",
+                        "id": "12345678"
+                      },
+                      {
+                        "can_send_message": "AVAILABLE",
+                        "entity_type": "WABA",
+                        "id": "456789012"
+                      },
+                      {
+                        "can_send_message": "AVAILABLE",
+                        "entity_type": "BUSINESS",
+                        "id": "111223344"
+                      },
+                      {
+                        "can_send_message": "AVAILABLE",
+                        "entity_type": "APP",
+                        "id": "1029384756"
+                      }
+                    ]
+                  },
+                  "id": "12345678",
+                  "is_on_biz_app": false,
+                  "name_status": "APPROVED",
+                  "platform_type": "CLOUD_API",
+                  "quality_rating": "GREEN",
+                  "quality_score": {
+                    "score": "GREEN"
+                  },
+                  "status": "CONNECTED",
+                  "throughput": {
+                    "level": "STANDARD"
+                  },
+                  "whatsapp_business_manager_messaging_limit": "TIER_2K"
+                },
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "WhatsApp Cloud health status"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "Get WhatsApp Cloud health status",
+        "tags": [
+          "Flow"
         ]
       }
     },
@@ -13649,6 +14796,31 @@
       }
     },
     "/subscriber/broadcast": {
+      "get": {
+        "description": "<code>Scope required: (Send Message)</code><br><br>Get one broadcast in the current flow, including the same counts and message statistics as the broadcast list.",
+        "operationId": "flowBotUserGetBroadcast",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "broadcast_ns",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "404": {
+            "description": "Broadcast not found"
+          }
+        },
+        "tags": [
+          "Broadcast"
+        ]
+      },
       "post": {
         "description": "<code>Scope required: (Manage Flow)</code><br><br>Broadcast sub flow by user ns list, available types: EMAIL,SMS,WHATSAPP_TEMPLATE,FACEBOOK_NOTIFICATION",
         "operationId": "flowBotUserBroadcast",
@@ -14024,11 +15196,11 @@
                       "params": {
                         "properties": {
                           "BODY_{{1}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "BODY_{{2}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "HEADER_{{1}}": {
@@ -14136,11 +15308,11 @@
                       "params": {
                         "properties": {
                           "BODY_{{1}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "BODY_{{2}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "HEADER_{{1}}": {
@@ -14274,11 +15446,11 @@
                       "params": {
                         "properties": {
                           "BODY_{{1}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "BODY_{{2}}": {
-                            "example": "text",
+                            "example": "textand user field {{f123v456}}",
                             "type": "string"
                           },
                           "HEADER_IMAGE": {
@@ -14395,11 +15567,11 @@
                       "params": {
                         "properties": {
                           "BODY_{{1}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "BODY_{{2}}": {
-                            "example": "text",
+                            "example": "text and user field {{f123v456}}",
                             "type": "string"
                           },
                           "HEADER_IMAGE": {
@@ -14539,9 +15711,164 @@
         ]
       }
     },
+    "/subscriber/broadcast/recipients": {
+      "get": {
+        "description": "<code>Scopes required: (Send Message, Read Subscriber Data)</code><br><br>List the available recipient records in the current flow. Times use workspace time; recipient records are subject to the 30-day cleanup. A missing subscriber has a null name and phone. Filters match exactly and may be combined.",
+        "operationId": "flowBotUserBroadcastRecipients",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "broadcast_ns",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_ns",
+            "required": false,
+            "schema": {
+              "maxLength": 50,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Use __empty__ for a blank status.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "__empty__",
+                "processing",
+                "success",
+                "cancelled",
+                "failed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "0 none, 1 sent, 2 delivered, 3 read, 4 replied, 9 failed.",
+            "in": "query",
+            "name": "message_status",
+            "required": false,
+            "schema": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                9
+              ],
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "properties": {
+                          "message_status": {
+                            "example": 2,
+                            "type": "integer"
+                          },
+                          "message_status_label": {
+                            "example": "delivered",
+                            "type": "string"
+                          },
+                          "name": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "opt_out_at": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "phone": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "replied_at": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "reply_type": {
+                            "type": "string"
+                          },
+                          "scheduled_time": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sent_at": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "user_ns": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "meta": {
+                      "description": "Pagination metadata",
+                      "type": "object"
+                    },
+                    "status": {
+                      "example": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Paginated recipient records"
+          },
+          "404": {
+            "description": "Broadcast not found"
+          }
+        },
+        "tags": [
+          "Broadcast"
+        ]
+      }
+    },
     "/subscriber/broadcasts": {
       "get": {
-        "description": "<code>Scope required: (Send Message)</code><br><br>Get broadcasts in the current flow. Filter by the stored broadcast status when required.",
+        "description": "<code>Scope required: (Send Message)</code><br><br>Get broadcasts in the current flow. Filter by the stored broadcast status when required. <code>message_stats</code> counts recipients by message status: receivers, sent, delivered, read, replied, failed (rejected by the channel) and opted_out; it is null for a broadcast without delivery data. <code>sent_count</code> and <code>failed_count</code> are the broadcast status: recipients processed and recipients not sent.",
         "operationId": "flowBotUserBroadcasts",
         "parameters": [
           {
@@ -15146,6 +16473,90 @@
         ]
       }
     },
+    "/subscriber/closing_notes": {
+      "get": {
+        "description": "<code>Scope required: (Manage Flow)</code><br><br>Get subscriber closing-note assignments for the current flow.",
+        "operationId": "flowSubscriberClosingNotes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "user_ns",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "note_ns",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unix timestamp, up to six months ago",
+            "in": "query",
+            "name": "start_time",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Unix timestamp",
+            "in": "query",
+            "name": "end_time",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_id",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/SubscriberClosingNoteResource"
+                      },
+                      "type": "array"
+                    },
+                    "status": {
+                      "example": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful operation"
+          }
+        },
+        "tags": [
+          "Subscriber"
+        ]
+      }
+    },
     "/subscriber/create": {
       "post": {
         "description": "<code>Scope required: (Manage Flow)</code><br><br>Create new subscriber, phone or email is required",
@@ -15520,6 +16931,73 @@
           }
         },
         "summary": "",
+        "tags": [
+          "Subscriber"
+        ]
+      }
+    },
+    "/subscriber/labels": {
+      "get": {
+        "description": "<code>Scope required: (Manage Flow)</code><br><br>Get subscriber label assignments for the current flow.",
+        "operationId": "flowSubscriberLabels",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "user_ns",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label_id",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_id",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/SubscriberLabelResource"
+                      },
+                      "type": "array"
+                    },
+                    "status": {
+                      "example": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful operation"
+          }
+        },
         "tags": [
           "Subscriber"
         ]
@@ -17624,6 +19102,72 @@
         ]
       }
     },
+    "/subscriber/tags": {
+      "get": {
+        "description": "<code>Scope required: (Manage Flow)</code><br><br>Get subscriber tag assignments for the current flow.",
+        "operationId": "flowSubscriberTags",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "user_ns",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag_ns",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_id",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/SubscriberTagResource"
+                      },
+                      "type": "array"
+                    },
+                    "status": {
+                      "example": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful operation"
+          }
+        },
+        "tags": [
+          "Subscriber"
+        ]
+      }
+    },
     "/subscriber/unassign-agent": {
       "post": {
         "description": "<code>Scope required: (Manage Flow)</code><br><br>Unassign agent from chat",
@@ -18316,6 +19860,45 @@
         "tags": [
           "Workspace"
         ]
+      },
+      "put": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Update either or both workspace fields. Set image to null to restore the default avatar.",
+        "operationId": "workspaceInfoUpdate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "image": {
+                    "example": "https://example.com/image.png",
+                    "format": "url",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "example": "Workspace name",
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated workspace info"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        },
+        "summary": "Update workspace info",
+        "tags": [
+          "Workspace"
+        ]
       }
     },
     "/team-members": {
@@ -18497,6 +20080,513 @@
         ]
       }
     },
+    "/team/booking-service/{id}": {
+      "get": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Get booking service opening hours, settings, reminders and follow-ups",
+        "operationId": "teamViewBookingService",
+        "parameters": [
+          {
+            "description": "Booking Service Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingService"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking Service"
+        ]
+      }
+    },
+    "/team/booking-service/{id}/available-slots": {
+      "get": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Get the start times of a booking service that still have a seat, in UTC. Start times beyond the service's booking window are not returned",
+        "operationId": "teamBookingServiceAvailableSlots",
+        "parameters": [
+          {
+            "description": "Booking Service Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Unix timestamp, slots start at or after this time",
+            "in": "query",
+            "name": "start_time",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Unix timestamp, slots start before this time",
+            "in": "query",
+            "name": "end_time",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Contact user_ns, a start time the contact already holds is left out on a service with seats and one booking per contact",
+            "in": "query",
+            "name": "user_ns",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Booking Id to reschedule, its own seat is counted as free",
+            "in": "query",
+            "name": "booking_id",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "slots": {
+                          "items": {
+                            "example": "2026-09-30T23:00:00Z",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "timezone": {
+                          "example": "Australia/Sydney",
+                          "type": "string"
+                        },
+                        "window_days": {
+                          "example": 14,
+                          "type": "integer"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "status": {
+                      "example": "ok",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking Service"
+        ]
+      }
+    },
+    "/team/booking-services": {
+      "get": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Get list of Booking Services",
+        "operationId": "teamBookingServices",
+        "parameters": [
+          {
+            "description": "Number of items in the response",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page number, between 1 and 500",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Search for booking service name",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingServiceResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking Service"
+        ]
+      }
+    },
+    "/team/booking/{id}": {
+      "get": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Get a Booking",
+        "operationId": "teamViewBooking",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
+        ]
+      }
+    },
+    "/team/bookings": {
+      "get": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Get list of Bookings, ordered by id",
+        "operationId": "teamBookings",
+        "parameters": [
+          {
+            "description": "Number of items in the response, between 1 and 100. Default 10",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only bookings of this Booking Service",
+            "in": "query",
+            "name": "booking_service_id",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "One or more statuses (repeat the parameter, or use status[]): pending, confirmed, in_progress, cancelled, completed, no_show, inactive",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Only bookings of this contact",
+            "in": "query",
+            "name": "user_ns",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only bookings of this bot",
+            "in": "query",
+            "name": "flow_ns",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The time start_time and end_time are applied to: start_time (default), created_at or updated_at",
+            "in": "query",
+            "name": "date_type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unix timestamp, bookings at or after this time",
+            "in": "query",
+            "name": "start_time",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Unix timestamp, bookings before this time",
+            "in": "query",
+            "name": "end_time",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResource"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
+        ]
+      }
+    },
+    "/team/cancel-booking/{id}": {
+      "post": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Cancel a Booking",
+        "operationId": "teamCancelBooking",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cancellation_reason": {
+                    "description": "Max 500 characters",
+                    "type": "string"
+                  },
+                  "notes": {
+                    "description": "Notes saved with the action, max 1000 characters",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
+        ]
+      }
+    },
+    "/team/confirm-booking/{id}": {
+      "post": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Confirm a pending Booking",
+        "operationId": "teamConfirmBooking",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "notes": {
+                    "description": "Notes saved with the action, max 1000 characters",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
+        ]
+      }
+    },
     "/team/create-agent-group": {
       "post": {
         "description": "<code>Scope required: (Manage Team)</code><br><br>create new agent group",
@@ -18565,6 +20655,82 @@
         "summary": "",
         "tags": [
           "Agent Group"
+        ]
+      }
+    },
+    "/team/create-booking": {
+      "post": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Create a Booking. The start time must be one of the service's free times (see available-slots) unless outside_hours is true. Creating fires the same triggers, reminders and Google Calendar write as a booking made in the chat. When status is not sent it follows the service's Requires confirmation: pending when on, confirmed when off",
+        "operationId": "teamCreateBooking",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "booking_service_id": {
+                    "description": "Booking Service Id",
+                    "type": "integer"
+                  },
+                  "location": {
+                    "description": "Max 1000 characters",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Max 5000 characters, for example the form answers",
+                    "type": "string"
+                  },
+                  "notes": {
+                    "description": "Notes saved with the action, max 1000 characters",
+                    "type": "string"
+                  },
+                  "outside_hours": {
+                    "description": "Skip the service's hours check. A taken time is still refused",
+                    "type": "boolean"
+                  },
+                  "start_time": {
+                    "description": "ISO 8601 start time, send an offset or Z",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "pending or confirmed",
+                    "type": "string"
+                  },
+                  "user_ns": {
+                    "description": "Subscriber user_ns",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
         ]
       }
     },
@@ -18660,6 +20826,50 @@
         "summary": "",
         "tags": [
           "Agent Group"
+        ]
+      }
+    },
+    "/team/delete-booking/{id}": {
+      "delete": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Delete a Booking. A delete fires no event",
+        "operationId": "teamDeleteBooking",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseOk"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
         ]
       }
     },
@@ -18829,6 +21039,126 @@
         ]
       }
     },
+    "/team/mark-booking-completed/{id}": {
+      "post": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Mark a Booking as completed",
+        "operationId": "teamMarkBookingCompleted",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "notes": {
+                    "description": "Notes saved with the action, max 1000 characters",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
+        ]
+      }
+    },
+    "/team/mark-booking-no-show/{id}": {
+      "post": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Mark a Booking as no show. A completed Booking can still be marked",
+        "operationId": "teamMarkBookingNoShow",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "notes": {
+                    "description": "Notes saved with the action, max 1000 characters",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
+        ]
+      }
+    },
     "/team/ticket-lists": {
       "get": {
         "description": "<code>Scope required: (Manage Team)</code><br><br>Get list of ticket lists",
@@ -18912,6 +21242,7 @@
           "content": {
             "application/json": {
               "schema": {
+                "description": "Required fields depend on the ticket list schema.",
                 "properties": {
                   "assignee": {
                     "format": "int64",
@@ -19024,10 +21355,6 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "title",
-                  "user_ns"
-                ],
                 "title": "Body",
                 "type": "object"
               }
@@ -19221,6 +21548,147 @@
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "description": "Filter tickets by assignee user ID",
+            "in": "query",
+            "name": "assignee",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by creator user ID",
+            "in": "query",
+            "name": "created_by",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by select1 option key",
+            "in": "query",
+            "name": "select1",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by select2 option key",
+            "in": "query",
+            "name": "select2",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by select3 option key",
+            "in": "query",
+            "name": "select3",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by select4 option key",
+            "in": "query",
+            "name": "select4",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by select5 option key",
+            "in": "query",
+            "name": "select5",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by decimal1",
+            "in": "query",
+            "name": "decimal1",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Filter tickets by decimal2",
+            "in": "query",
+            "name": "decimal2",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Filter tickets by number1",
+            "in": "query",
+            "name": "number1",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by number2",
+            "in": "query",
+            "name": "number2",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by rating1",
+            "in": "query",
+            "name": "rating1",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter tickets by rating2",
+            "in": "query",
+            "name": "rating2",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Return tickets with an ID greater than this value",
+            "in": "query",
+            "name": "start_id",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
             }
           }
         ],
@@ -19888,6 +22356,90 @@
         "summary": "",
         "tags": [
           "Agent Group"
+        ]
+      }
+    },
+    "/team/update-booking/{id}": {
+      "put": {
+        "description": "<code>Scope required: (Manage Team)</code><br><br>Reschedule a Booking with start_time (status, reschedule_reason and notes go with the reschedule), and or change its location and metadata. Notes without a start_time are rejected. Changing metadata or location fires no event",
+        "operationId": "teamUpdateBooking",
+        "parameters": [
+          {
+            "description": "Booking Id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "location": {
+                    "description": "Max 1000 characters",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Max 5000 characters. The booking page saves metadata as JSON; its email and phone keys feed the Google Calendar invite, the booking report and the triggers, so keep them when you send new metadata",
+                    "type": "string"
+                  },
+                  "notes": {
+                    "description": "Notes saved with the action, max 1000 characters",
+                    "type": "string"
+                  },
+                  "outside_hours": {
+                    "description": "Skip the service's hours check. A taken time is still refused",
+                    "type": "boolean"
+                  },
+                  "reschedule_reason": {
+                    "description": "Max 500 characters",
+                    "type": "string"
+                  },
+                  "start_time": {
+                    "description": "ISO 8601 start time, send an offset or Z",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "pending or confirmed. Default follows the service's Requires confirmation",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseError"
+                }
+              }
+            },
+            "description": "Response Error"
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Booking"
         ]
       }
     },
@@ -21032,6 +23584,10 @@
     },
     {
       "description": "",
+      "name": "Facebook Utility Message Template"
+    },
+    {
+      "description": "",
       "name": "Subscriber"
     },
     {
@@ -21065,6 +23621,14 @@
     {
       "description": "",
       "name": "Agent Group"
+    },
+    {
+      "description": "",
+      "name": "Booking Service"
+    },
+    {
+      "description": "Booking events can be received with <code>POST /webhook</code>, event <code>booking_service_event</code>, using a Manage Flow key per bot. Deleting a booking fires no event, so cancel a booking rather than delete it when you need to see the change.",
+      "name": "Booking"
     },
     {
       "description": "",

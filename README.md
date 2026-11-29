@@ -4,7 +4,7 @@ MCP server for the [cig.chat](https://www.cig.chat) API. Connect Claude, Cursor,
 MCP client to your cig.chat bot and drive subscribers, tags, flows, WhatsApp templates,
 broadcasts and the shop in plain language.
 
-**258 API operations · 265 tools · 13 toolsets.**
+**284 API operations · 291 tools · 13 toolsets.**
 
 > This package is a client for **your own** cig.chat account. It ships with no credentials
 > and no default account. You supply your own bot token at setup, it stays on your machine,

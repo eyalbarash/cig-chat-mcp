@@ -2,17 +2,17 @@
 
 _Generated from the cig.chat OpenAPI spec — do not edit by hand._
 
-**258 tools** across **11 toolsets**, wrapping 258 API operations.
+**284 tools** across **11 toolsets**, wrapping 284 API operations.
 
 | Tier | Tools | Meaning |
 | --- | ---: | --- |
-| `read` | 90 | Reads data. No state change. |
-| `write` | 106 | Reversible change. |
-| `send` | 17 | Delivers a message to one person. |
+| `read` | 104 | Reads data. No state change. |
+| `write` | 111 | Reversible change. |
+| `send` | 23 | Delivers a message to one person. |
 | `broadcast` | 8 | Delivers to many. Confirmation required. |
-| `destructive` | 37 | Irreversible. Confirmation required. |
+| `destructive` | 38 | Irreversible. Confirmation required. |
 
-## Subscribers — `subscribers` (40)
+## Subscribers — `subscribers` (43)
 
 Find, create and update subscribers; tags, labels, fields, opt-in state.
 
@@ -34,9 +34,11 @@ Find, create and update subscribers; tags, labels, fields, opt-in state.
 | `cigchat_subscriber_clear_user_field_by_name` | write | `DELETE /subscriber/clear-user-field-by-name` | Clear subscriber user field value by field name |
 | `cigchat_subscriber_clear_user_fields` | write | `DELETE /subscriber/clear-user-fields` | Clear multiple subscriber user fields, up to 20 user fields |
 | `cigchat_subscriber_clear_user_fields_by_name` | write | `DELETE /subscriber/clear-user-fields-by-name` | Clear multiple subscriber user fields, up to 20 user fields |
+| `cigchat_subscriber_closing_notes` | read | `GET /subscriber/closing_notes` | Get subscriber closing-note assignments for the current flow. |
 | `cigchat_subscriber_create` | write | `POST /subscriber/create` | Create new subscriber, phone or email is required |
 | `cigchat_subscriber_create_many` | write | `POST /subscriber/create-many` | Create new subscribers, phone or email is required |
 | `cigchat_subscriber_delete` | destructive | `DELETE /subscriber/delete` | Delete subscriber |
+| `cigchat_subscriber_labels` | read | `GET /subscriber/labels` | Get subscriber label assignments for the current flow. |
 | `cigchat_subscriber_log_custom_event` | send | `POST /subscriber/log-custom-event` | Log custom event |
 | `cigchat_subscriber_move_chat_to` | write | `POST /subscriber/move-chat-to` | Update chat status |
 | `cigchat_subscriber_opt_in_email` | write | `POST /subscriber/opt-in-email` | Opt-in Email |
@@ -55,11 +57,12 @@ Find, create and update subscribers; tags, labels, fields, opt-in state.
 | `cigchat_subscriber_set_user_fields` | write | `PUT /subscriber/set-user-fields` | Set or update subscriber multiple user field value, up to 20 user fields |
 | `cigchat_subscriber_set_user_fields_by_name` | write | `PUT /subscriber/set-user-fields-by-name` | Set or update subscriber multiple user field value, up to 20 user fields |
 | `cigchat_subscriber_subscribe_to_bot` | write | `POST /subscriber/subscribe-to-bot` | Subscribe to bot |
+| `cigchat_subscriber_tags` | read | `GET /subscriber/tags` | Get subscriber tag assignments for the current flow. |
 | `cigchat_subscriber_unassign_agent` | write | `POST /subscriber/unassign-agent` | Unassign agent from chat |
 | `cigchat_subscriber_unsubscribe_from_bot` | write | `DELETE /subscriber/unsubscribe-from-bot` | Unsubscribe from bot |
 | `cigchat_subscriber_update` | write | `PUT /subscriber/update` | Update subscriber data |
 
-## Flow — `flow` (44)
+## Flow — `flow` (47)
 
 Sub-flows, tags, user fields, bot fields, shortcuts, closing notes, segments.
 
@@ -86,21 +89,24 @@ Sub-flows, tags, user fields, bot fields, shortcuts, closing notes, segments.
 | `cigchat_flow_delete_user_field` | destructive | `DELETE /flow/delete-user-field` | Delete user field |
 | `cigchat_flow_delete_user_field_by_name` | destructive | `DELETE /flow/delete-user-field-by-name` | Delete user field by name |
 | `cigchat_flow_error_logs_data` | read | `GET /flow/error-logs/data` | Get error logs for the current flow. |
+| `cigchat_flow_get_default_reply` | read | `GET /flow/get-default-reply` | Get keywords Default Reply settings |
 | `cigchat_flow_inbound_webhooks` | read | `GET /flow/inbound-webhooks` | Get list of inbound webhooks by flow |
 | `cigchat_flow_set_bot_field` | write | `PUT /flow/set-bot-field` | update bot field value |
 | `cigchat_flow_set_bot_field_by_name` | write | `PUT /flow/set-bot-field-by-name` | update bot field value by bot field name |
 | `cigchat_flow_set_bot_fields` | write | `PUT /flow/set-bot-fields` | update multiple bot fields value, up to 20 bot fields |
 | `cigchat_flow_set_bot_fields_by_name` | write | `PUT /flow/set-bot-fields-by-name` | update multiple bot fields value by field name, up to 20 bot fields |
+| `cigchat_flow_set_default_reply` | write | `POST /flow/set-default-reply` | Set keywords Default Reply, status available values: active , inactive . Use sub_flow_ns to goto sub flow, use main for main flow, use empty |
 | `cigchat_flow_set_default_start_flow` | write | `POST /flow/set-default-start-flow` | Set default bot start flow, use main to reset the start flow to main flow |
 | `cigchat_flow_set_web_chat_widget_default_start_flow` | write | `POST /flow/set-web-chat-widget-default-start-flow` | Set default start flow for web chat widget, use main to set the start flow to main flow |
 | `cigchat_flow_settings_get_default_ai_provider` | read | `GET /flow/settings/get-default-ai-provider` | Get default ai provider and model, available ai_provider: openai, deepseek, xai, claude, gemini, groq, ainvented |
-| `cigchat_flow_settings_set_audio_transcription` | write | `POST /flow/settings/set-audio-transcription` | Set audio transcription, available values: none,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-2.5-flash,g |
+| `cigchat_flow_settings_set_audio_transcription` | write | `POST /flow/settings/set-audio-transcription` | Set audio transcription, available values: none,gpt-transcribe,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gem |
 | `cigchat_flow_settings_set_default_ai_provider` | write | `POST /flow/settings/set-default-ai-provider` | Set default ai provider and model, available ai_provider: openai, deepseek, xai, claude, gemini, groq, ainvented |
 | `cigchat_flow_template_installs` | read | `GET /flow/template-installs` | Get list of template installs in this flow |
 | `cigchat_flow_update_closing_note` | write | `PUT /flow/update-closing-note` | Update a closing note in the current flow |
 | `cigchat_flow_update_shortcut` | write | `PUT /flow/update-shortcut` | Update a shortcut in the current flow |
 | `cigchat_flow_update_user_field` | write | `POST /flow/update-user-field` | Update user field name or display_type |
 | `cigchat_flow_user_fields` | read | `GET /flow/user-fields` | Get list of user fields by flow |
+| `cigchat_flow_whatsapp_cloud_health_status` | read | `GET /flow/whatsapp-cloud/health-status` | Returns the health status for the WhatsApp Cloud number linked to the current flow. |
 | `cigchat_get_closing_note` | read | `GET /flow/closing-notes/{id}` | Get a closing note from the current flow |
 | `cigchat_get_shortcut` | read | `GET /flow/shortcuts/{id}` | Get a shortcut from the current flow |
 | `cigchat_list_closing_notes` | read | `GET /flow/closing-notes` | Get closing notes for the current flow |
@@ -134,7 +140,7 @@ WhatsApp and Facebook utility message templates.
 | `cigchat_whatsapp_template_list` | read | `POST /whatsapp-template/list` | List Whatsapp templates |
 | `cigchat_whatsapp_template_sync` | write | `POST /whatsapp-template/sync` | Sync Whatsapp templates |
 
-## Messaging — `messaging` (24)
+## Messaging — `messaging` (26)
 
 Send to one subscriber, or broadcast to many. Handle with care.
 
@@ -150,7 +156,9 @@ Send to one subscriber, or broadcast to many. Handle with care.
 | `cigchat_broadcast_whatsapp_template_by_user_id` | broadcast | `POST /subscriber/broadcast-whatsapp-template-by-user-id` | Broadcast whatsapp template by user ids, you can find the namespace, name, lang, params from /api/whatapp-template/list, use use_default_val |
 | `cigchat_cancel_broadcast` | destructive | `DELETE /subscriber/broadcast/cancel` | Cancel all pending recipients of a new, scheduled, or sending broadcast in the current flow. |
 | `cigchat_delete_broadcast` | destructive | `DELETE /subscriber/broadcast/delete` | Delete a cancelled broadcast and its recipient records from the current flow. |
-| `cigchat_list_broadcasts` | read | `GET /subscriber/broadcasts` | Get broadcasts in the current flow. Filter by the stored broadcast status when required. |
+| `cigchat_get_broadcast` | read | `GET /subscriber/broadcast` | Get one broadcast in the current flow, including the same counts and message statistics as the broadcast list. |
+| `cigchat_list_broadcast_recipients` | read | `GET /subscriber/broadcast/recipients` | Scopes required: (Send Message, Read Subscriber Data) List the available recipient records in the current flow. Times use workspace time; re |
+| `cigchat_list_broadcasts` | read | `GET /subscriber/broadcasts` | Get broadcasts in the current flow. Filter by the stored broadcast status when required. message_stats counts recipients by message status:  |
 | `cigchat_send_content` | send | `POST /subscriber/send-content` | Send content to subscriber, learn more about how to use dynamic content |
 | `cigchat_send_email` | send | `POST /subscriber/send-email` | Send email content to subscriber |
 | `cigchat_send_fb_utility_template` | send | `POST /subscriber/send-facebook-utility-message-template` | Send Facebook utility message template to subscriber |
@@ -221,20 +229,31 @@ Products, variants, types, vendors, tags, orders, discounts, locations, carts.
 | `cigchat_subscriber_update_order_status` | send | `POST /subscriber/update-order-status` | Update order status to paid,ordered,processing,shipped,completed,cancelled,refunded |
 | `cigchat_update_product_tag` | write | `PUT /shop/product-tags/{tagId}/update` | Update tag name. |
 
-## Team — `team` (19)
+## Team — `team` (31)
 
-Ticket lists, team labels and agent groups.
+Ticket lists, team labels, agent groups, bookings and booking services.
 
 | Tool | Tier | Endpoint | Description |
 | --- | --- | --- | --- |
 | `cigchat_team_agent_group` | read | `GET /team/agent-group/{id}` | Get agent group information and members |
 | `cigchat_team_agent_groups` | read | `GET /team/agent-groups` | Get list of Agent Groups |
+| `cigchat_team_booking` | read | `GET /team/booking/{id}` | Get a Booking |
+| `cigchat_team_booking_service` | read | `GET /team/booking-service/{id}` | Get booking service opening hours, settings, reminders and follow-ups |
+| `cigchat_team_booking_service_available_slots` | read | `GET /team/booking-service/{id}/available-slots` | Get the start times of a booking service that still have a seat, in UTC. Start times beyond the service's booking window are not returned |
+| `cigchat_team_booking_services` | read | `GET /team/booking-services` | Get list of Booking Services |
+| `cigchat_team_bookings` | read | `GET /team/bookings` | Get list of Bookings, ordered by id |
+| `cigchat_team_cancel_booking` | send | `POST /team/cancel-booking/{id}` | Cancel a Booking |
+| `cigchat_team_confirm_booking` | send | `POST /team/confirm-booking/{id}` | Confirm a pending Booking |
 | `cigchat_team_create_agent_group` | write | `POST /team/create-agent-group` | create new agent group |
+| `cigchat_team_create_booking` | send | `POST /team/create-booking` | Create a Booking. The start time must be one of the service's free times (see available-slots) unless outside_hours is true. Creating fires  |
 | `cigchat_team_create_label` | write | `POST /team/create-label` | create new label |
 | `cigchat_team_delete_agent_group` | destructive | `DELETE /team/delete-agent-group/{id}` | Delete agent group |
+| `cigchat_team_delete_booking` | destructive | `DELETE /team/delete-booking/{id}` | Delete a Booking. A delete fires no event |
 | `cigchat_team_delete_label` | destructive | `DELETE /team/delete-label` | Delete label |
 | `cigchat_team_delete_label_by_name` | destructive | `DELETE /team/delete-label-by-name` | Delete label by label name |
 | `cigchat_team_labels` | read | `GET /team/labels` | Get list of labels |
+| `cigchat_team_mark_booking_completed` | send | `POST /team/mark-booking-completed/{id}` | Mark a Booking as completed |
+| `cigchat_team_mark_booking_no_show` | send | `POST /team/mark-booking-no-show/{id}` | Mark a Booking as no show. A completed Booking can still be marked |
 | `cigchat_team_ticket_item_add_comment` | write | `POST /team/ticket-lists/{listId}/items/{listItemId}/comments` | Add a comment and optional attachment URL to a ticket |
 | `cigchat_team_ticket_item_comments` | read | `GET /team/ticket-lists/{listId}/items/{listItemId}/comments` | Get comments and attachment URLs for a ticket |
 | `cigchat_team_ticket_lists` | read | `GET /team/ticket-lists` | Get list of ticket lists |
@@ -246,8 +265,9 @@ Ticket lists, team labels and agent groups.
 | `cigchat_team_ticket_lists_update` | write | `PUT /team/ticket-lists/{listId}/update/{listItemId}` | update a ticket, include only the fields that need to be changed |
 | `cigchat_team_update_agent_group` | write | `PUT /team/update-agent-group/{id}` | update agent group |
 | `cigchat_team_update_agent_group_users` | write | `POST /team/update-agent-group-users/{id}` | update agent group members |
+| `cigchat_team_update_booking` | send | `PUT /team/update-booking/{id}` | Reschedule a Booking with start_time (status, reschedule_reason and notes go with the reschedule), and or change its location and metadata.  |
 
-## AI — `ai` (21)
+## AI — `ai` (26)
 
 AI agents and tasks, provider settings, OpenAI embeddings.
 
@@ -257,12 +277,17 @@ AI agents and tasks, provider settings, OpenAI embeddings.
 | `cigchat_flow_ai_agent_detach_mcp_server` | write | `DELETE /flow/ai-agent/detach-mcp-server` | Detach an MCP server from an AI Agent. The attachment only takes effect when the agent's ai_provider is openai-responses or xai-responses; t |
 | `cigchat_flow_ai_agent_info` | read | `POST /flow/ai-agent-info` | View Ai Agent details, including description, prompts, ai function list and more |
 | `cigchat_flow_ai_agents` | read | `GET /flow/ai-agents` | Get list of ai agents by flow |
+| `cigchat_flow_ai_function_info` | read | `POST /flow/ai-function-info` | Scope required: read_sub_flows. Locked function details are hidden. |
+| `cigchat_flow_ai_functions` | read | `GET /flow/ai-functions` | Scope required: read_sub_flows. Lists AI Functions in the current flow. |
 | `cigchat_flow_ai_mcp_server_list_tools` | read | `POST /flow/ai-mcp-server/list-tools` | Connect to a saved MCP server and relay its tool list. Discovery sends each custom header's test_value; a header bound to a Bot Field must c |
 | `cigchat_flow_ai_task_info` | read | `POST /flow/ai-task-info` | View Ai Task details |
 | `cigchat_flow_ai_tasks` | read | `GET /flow/ai-tasks` | Get list of ai tasks by flow |
+| `cigchat_flow_create_ai_agent` | write | `POST /flow/create-ai-agent` | Scope required: Manage Flow. AI Functions are identified by ai_function_ns. |
 | `cigchat_flow_create_ai_mcp_server` | write | `POST /flow/create-ai-mcp-server` | Create an MCP server for the current flow |
 | `cigchat_flow_delete_ai_mcp_server` | destructive | `DELETE /flow/delete-ai-mcp-server` | Delete an MCP server from the current flow |
+| `cigchat_flow_update_ai_agent` | write | `PUT /flow/update-ai-agent` | Scope required: Manage Flow. Supplied fields are updated; ai_function_list replaces the existing list. Locked agents cannot be updated. |
 | `cigchat_flow_update_ai_agent_provider` | write | `POST /flow/update-ai-agent-provider` | update Ai Agent provider and model, available ai_provider: openai, openai-responses, deepseek, xai, xai-responses, claude, gemini, groq, ain |
+| `cigchat_flow_update_ai_function` | write | `PUT /flow/update-ai-function` | Scope required: write_sub_flows. Only supplied description and function_prompt fields are updated. Locked functions cannot be updated. |
 | `cigchat_flow_update_ai_mcp_server` | write | `PUT /flow/update-ai-mcp-server` | Update an MCP server in the current flow |
 | `cigchat_flow_update_ai_task_provider` | write | `POST /flow/update-ai-task-provider` | update Ai Task provider and model, available ai_provider: openai, deepseek, xai, claude, gemini, groq, ainvented |
 | `cigchat_get_ai_mcp_server` | read | `GET /flow/ai-mcp-servers/{id}` | Get an MCP server from the current flow |
@@ -312,7 +337,7 @@ Third-party integration credentials and mini-apps.
 | `cigchat_set_integration_xai` | write | `POST /integration/xai` | Update the config of XAi integration |
 | `cigchat_subscriber_app_trigger` | send | `POST /subscriber/app-trigger` | Trigger an app event on subscriber from installed min-app |
 
-## Workspace — `workspace` (18)
+## Workspace — `workspace` (19)
 
 Workspace settings, members, analytics and account info.
 
@@ -330,6 +355,7 @@ Workspace settings, members, analytics and account info.
 | `cigchat_team_flows` | read | `GET /team-flows` | Get list of workspace bots |
 | `cigchat_team_info` | read | `GET /team-info` | Get workspace info |
 | `cigchat_team_members` | read | `GET /team-members` | Get list of workspace members |
+| `cigchat_update_team_info` | write | `PUT /team-info` | Update either or both workspace fields. Set image to null to restore the default avatar. |
 | `cigchat_user_change_password` | write | `PUT /user/change-password` | Change user password |
 | `cigchat_wa_call_logs` | read | `GET /wa-call-logs` | Get paginated WhatsApp call logs for the workspace |
 | `cigchat_workspace_settings_channels` | read | `GET /workspace-settings/channels` | Get workspace settings - Channels |
