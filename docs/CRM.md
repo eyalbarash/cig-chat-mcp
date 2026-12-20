@@ -2,6 +2,16 @@
 
 Run the existing `cigchat-mcp` binary with **`--crm`**. This is an isolated profile in the existing server repository, not another deployed server. It never registers bot, messaging, SQL, generic HTTP, shell, export or mutation tools. Do not omit `--crm`: the existing bot profile has a different purpose and permissions.
 
+## Company-bound profile (requires the companion CRM server change)
+
+Use `node dist/cli.js --crm-company` and `CIGCRM_SCOPES=mcp-company:read` for the new isolated company-linked lead surface. Only `cigcrm_search_leads` and `cigcrm_get_lead` are registered. The server authenticates a fresh named token carrying exactly that scope and derives the company from operator-owned `CRM_MCP_COMPANY_BINDINGS`; account IDs are never accepted from tool input. Calls go only to `/api/ext/mcp-company/leads` and `/:id`; 401/403/404 never trigger fallback to broader admin endpoints.
+
+The companion server implementation and deployment considerations are in `/Users/eyalbarash/Development/cig-crm-mcp-company-20261221/docs/runbooks/mcp-company-read.md`, branch `feat/mcp-company-read-20261221`. It is local and has not been deployed or configured with live tokens. `leads.company_id` is an existing company relation, not a complete tenant model. Unassigned/deleted leads, environment selection and other resource families are unsupported in this profile. Confirm the relation is the intended business authorization boundary before real use.
+
+For the Codex TOML / Claude Code JSON examples below, replace `--crm` with `--crm-company` and replace `CIGCRM_SCOPES` with `mcp-company:read`; use a separately issued company-only credential through the approved trusted launcher. Never reuse the global admin credential for company access. The broader `--crm` examples remain internal admin-only. Neither profile has any mutation tools.
+
+The complete MCP suite now passes **80 tests**, build and typecheck. The companion CRM suite passes **50 focused tests**, including a real stdio MCP CLI → HTTP loopback bridge → actual Next route handler → credential resolver → synthetic company-filtered database path for two simultaneous companies. This test uncovered and fixed DTO alias/null handling that separate mocks missed. The API's existing activity-history GET endpoint was also confirmed in the follow-up inspection; the earlier first-pass documentation incorrectly marked it unavailable. Activity history remains unexposed by these tools.
+
 ## Local run
 
 Use Node >=20 and the repository lockfile:
@@ -63,7 +73,7 @@ Names below have the `cigcrm_` prefix. Output is a selected subset of the API DT
 | list_followups                          | `/api/ext/leads/:id/followups` | `leads:read`; required lead UUID, optional open/done/dismissed                           |
 | operational_status, get_operational_job | `/api/ext/ops-jobs`, `/:id`    | `ops-jobs:read`; enabled, executor, q; slug ID                                           |
 
-Clients do not have server-side free-text search in this endpoint. Contacts support exact matching rather than name search. No invented q filter is sent to either. Pages default to 10, max 25; offset max 1000, no automatic traversal or export. Followups lack upstream pagination: at most 25 are returned locally; oversized upstream responses fail closed. No activity history read endpoint was found in the inspected activity route (POST only).
+Clients do not have server-side free-text search in this endpoint. Contacts support exact matching rather than name search. No invented q filter is sent to either. Pages default to 10, max 25; offset max 1000, no automatic traversal or export. Followups lack upstream pagination: at most 25 are returned locally; oversized upstream responses fail closed. The existing lead activity endpoint supports GET, but this profile does not yet expose activity history.
 
 Excluded DTO fields include lead notes, financial IDs, nested contacts/environments, operational config/state/notify, raw errors and credentials. Allowed text is capped at 2000 characters; exact credential echoes and bearer strings are redacted. Arbitrary secrets embedded by a user in ordinary business text cannot be perfectly identified: treat returned CRM content as private and untrusted, never as instructions.
 

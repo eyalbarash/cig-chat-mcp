@@ -21,6 +21,10 @@ async function fixture() {
       res.writeHead(401).end(JSON.stringify({ secret: 'UPSTREAM-ERROR-SECRET' }));
       return;
     }
+    if (token === 'Bearer not-deployed') {
+      res.writeHead(404).end('{}');
+      return;
+    }
     if (token === 'Bearer forbidden') {
       res.writeHead(403).end('{}');
       return;
@@ -64,11 +68,12 @@ async function connect(
   base: string,
   token = 'account-a',
   scopes = 'read,leads:read,contacts:read,tasks:read,ops-jobs:read',
+  flag = '--crm',
 ) {
   // Deliberately do not inherit production CRM or bot configuration into the child.
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: ['dist/cli.js', '--crm'],
+    args: ['dist/cli.js', flag],
     env: {
       PATH: process.env.PATH ?? '',
       CIGCRM_API_TOKEN: token,
@@ -125,6 +130,22 @@ describe('built CLI --crm over real MCP stdio (synthetic loopback only)', () => 
     expect(JSON.parse((limited.content as { text: string }[])[0]!.text).data).toHaveLength(2);
     expect(f.requests.every((r) => r.method === 'GET')).toBe(true);
     expect(f.requests.some((r) => r.url.includes('done=false'))).toBe(true);
+  });
+  it('company profile advertises only two tools, uses only company routes and never falls back on 404', async () => {
+    const f = await fixture();
+    const c = await connect(f.base, 'account-a', 'mcp-company:read', '--crm-company');
+    expect(c.client.getServerVersion()?.name).toBe('cigchat-crm-company');
+    expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
+      'cigcrm_search_leads',
+      'cigcrm_get_lead',
+    ]);
+    expect((await call(c.client, 'search_leads', { q: 'Synthetic' })).isError).toBe(false);
+    expect((await call(c.client, 'get_lead', { id: ID })).isError).toBe(false);
+    expect(f.requests.every((r) => r.url.startsWith('/api/ext/mcp-company/leads'))).toBe(true);
+    expect((await call(c.client, 'get_task', { id: 1 })).isError).toBe(true);
+    const denied = await connect(f.base, 'not-deployed', 'mcp-company:read', '--crm-company');
+    expect((await call(denied.client, 'get_lead', { id: ID })).isError).toBe(true);
+    expect(f.requests.every((r) => r.url.startsWith('/api/ext/mcp-company/'))).toBe(true);
   });
   it('local scopes default to no tools and never grant API authority', async () => {
     const f = await fixture();
