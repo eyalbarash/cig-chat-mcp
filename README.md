@@ -203,3 +203,7 @@ as a reviewable diff.
 ## License
 
 MIT © Dialogue Online Services LTD
+
+## Internal CRM profile
+
+For the isolated read-only CRM tools, run with `--crm`. See [CRM setup, coverage and limits](docs/CRM.md). This profile uses separate credentials and never enables bot or messaging tools.

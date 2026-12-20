@@ -17,3 +17,6 @@ coverage/
 spec/openapi.raw.json
 # model cache the panda Bash hook (pandafilter) drops in the cwd
 .fastembed_cache/
+
+# Worktrees may reuse the existing dependency tree through a symlink.
+/node_modules
