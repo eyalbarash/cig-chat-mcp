@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes six reads; explicit proposal opt-in exposes fourteen tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes eight reads; explicit proposal opt-in exposes nineteen tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Use the built binary with `--crm-owner`. It never registers send, approval/execu
 | `cigcrm_propose_client_create`  | Required name plus four client fields; server ID, active, empty notes             |
 | `cigcrm_propose_contact_create` | Same seven contact fields; unassigned, non-primary, name/email/phone required     |
 
-All eight proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
+All eleven proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
 
 The returned relative `approval_path` opens the trusted CRM owner session. Only the active configured super_admin can approve the exact resource/operation/target/normalized values and immutable before-state once, within ten minutes. An API key, model, CRM text or Boolean cannot approve. Create IDs are server-assigned once. Changed identity, values, target, resource or operation conflict with the idempotency key. Expired/denied/replayed approvals, stale safety context and changed server authorization fail closed. No automatic retries; `executing`/`execution_uncertain` requires manual reconciliation.
 
@@ -66,3 +66,17 @@ Approval saves the owner-bound preset and the approval page sets the existing br
 ### Personal preset deletion
 
 `cigcrm_propose_design_delete` takes request_key, design_id and expected (the exact theme, navigation and collapsed values). Check the original request status after a lost response. Owner approval permanently removes one matching saved preset. A stale snapshot fails. Audit, claim, compare, delete and completion share a transaction. Read-back checks absence. Browser cookies remain unchanged. This does not enable deletion of business records.
+
+### Personal record and grid layouts
+
+Use `cigcrm_layout_catalog` with object_key (for example companies or leads) for code-defined fields and columns. It covers all 14 registry entries. The layouts only appear on pages that use the shared record or grid engine. Standalone forms, embedded tables, custom fields and other applications are outside this overlay.
+
+Use `cigcrm_propose_layout_create` with a UUID request_key and the following example values.
+
+```json
+{"object_key":"companies","sections":[{"title":"פרטים","columns":2,"fields":[{"key":"name","width":2,"label":"שם העסק"},{"key":"website","width":1}]}],"columns":[{"key":"name","width":260},{"key":"hp_tax_id","width":180}]}
+```
+
+Use the returned record_id as layout_id with `cigcrm_get_owner_layout`. For `cigcrm_propose_layout_update` supply layout_id, a fresh request_key and the complete replacement under changes. For `cigcrm_propose_layout_delete` supply layout_id, a fresh request_key and the exact saved layout under expected. Approve separately. One layout per owner and object. Deletion restores defaults on reload. It never deletes CRM business data.
+
+Personal sections take effect on the next record load. Unmentioned fields remain visible unless the shared layout hid them. Required fields cannot be hidden. On the full grid choose החלת הפריסה שלי to load the columns as a draft. Filters and saved views are unchanged. Widths are minimum pixel widths in the desktop table. The fixture proves the approval UI and persistence, not the full Next.js application.

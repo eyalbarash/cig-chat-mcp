@@ -3,6 +3,60 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { clientFields, clientCreateFields, contactFields, leadFields } from './owner-policy.js';
 
+const objectKey = z.enum([
+  'companies',
+  'contacts',
+  'leads',
+  'suppliers',
+  'partners',
+  'features',
+  'plans',
+  'expenses',
+  'environment_records',
+  'subscriptions',
+  'environments_mirror',
+  'radar_x_profiles',
+  'radar_instagram_profiles',
+  'radar_youtube_channels',
+]);
+const key = z.string().regex(/^[a-zA-Z_][a-zA-Z0-9_]{0,79}$/);
+const title = z
+  .string()
+  .trim()
+  .min(1)
+  .max(50)
+  .regex(/^[\p{L}\p{M}\p{N} .,'״׳()_/-]+$/u);
+const span = z.union([z.literal(1), z.literal(2)]);
+const layoutInput = z
+  .object({
+    object_key: objectKey,
+    sections: z
+      .array(
+        z
+          .object({
+            title: title,
+            columns: span,
+            fields: z
+              .array(
+                z
+                  .object({
+                    key,
+                    width: span,
+                    label: title.optional(),
+                    hidden: z.boolean().optional(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(40),
+          })
+          .strict(),
+      )
+      .max(12),
+    columns: z.array(z.object({ key, width: z.number().int().min(80).max(640) }).strict()).max(32),
+  })
+  .strict();
+
 const designFields = {
   theme: z.enum(['light', 'dark']),
   navigation: z.enum(['vertical', 'horizontal']),
@@ -135,6 +189,20 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
   }
   if (scopes.has('mcp-owner:read')) {
     tool(
+      'cigcrm_layout_catalog',
+      'Get allowed form fields and grid columns for a CRM object. Required fields cannot be hidden. Include primary columns.',
+      z.object({ object_key: objectKey }).strict(),
+      true,
+      (a) => request('GET', 'records/layout_catalog/' + String(a.object_key)),
+    );
+    tool(
+      'cigcrm_get_owner_layout',
+      'Read the personal object layout by ID.',
+      z.object({ layout_id: z.string().uuid() }).strict(),
+      true,
+      (a) => request('GET', 'records/layouts/' + String(a.layout_id)),
+    );
+    tool(
       'cigcrm_get_owner_record',
       'Read one additional CRM record by ID. UUID except decimal workspace ID or UC channel ID. Selected fields only. No edits.',
       z
@@ -186,6 +254,40 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       );
   }
   if (env.CIGCRM_WRITES_ENABLED === 'true' && scopes.has('mcp-owner:propose')) {
+    for (const operation of ['create', 'update', 'delete'] as const) {
+      const schema =
+        operation === 'create'
+          ? z.object({ request_key: z.string().uuid(), values: layoutInput })
+          : operation === 'update'
+            ? z.object({
+                request_key: z.string().uuid(),
+                layout_id: z.string().uuid(),
+                changes: layoutInput,
+              })
+            : z.object({
+                request_key: z.string().uuid(),
+                layout_id: z.string().uuid(),
+                expected: layoutInput,
+              });
+      tool(
+        'cigcrm_propose_layout_' + operation,
+        'Propose ' +
+          operation +
+          ' of one personal form and grid layout. Complete replacement. Empty sections or columns keep defaults. Deleting restores defaults. Review required.',
+        schema.strict(),
+        false,
+        (a) =>
+          request('POST', 'records/layouts/changes', {
+            operation,
+            request_key: a.request_key,
+            ...(operation === 'create'
+              ? { values: a.values }
+              : operation === 'update'
+                ? { record_id: a.layout_id, changes: a.changes }
+                : { record_id: a.layout_id, expected: a.expected }),
+          }),
+      );
+    }
     tool(
       'cigcrm_propose_design_delete',
       'Request permanent deletion of one personal preset. Browser preferences stay unchanged. Owner approval required.',
