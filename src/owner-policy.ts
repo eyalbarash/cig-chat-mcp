@@ -43,6 +43,20 @@ export const contactFields = {
   company_hint: text.optional(),
 };
 export const leadFields = {
+  win_probability: z.number().int().min(0).max(100).nullable().optional(),
+  preferred_plan_slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9][a-z0-9_-]*$/)
+    .nullable()
+    .optional(),
+  monthly_inquiries_range: z
+    .enum(['עד 1000', 'בין 1000-5000', 'בין 5000-10000', 'מעל 10000'])
+    .nullable()
+    .optional(),
+  referral_source: text.optional(),
   hp_tax_id: text.optional(),
   industry: text.optional(),
   employees_range: z.enum(['1-5', '6-20', '21-50', '51+']).nullable().optional(),
