@@ -54,6 +54,7 @@ describe('owner profile through built CLI stdio', () => {
   it('does not expose proposals by default', async () => {
     const c = await connect();
     expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
+      'cigcrm_preview_created_delete',
       'cigcrm_preview_lead_delete',
       'cigcrm_layout_catalog',
       'cigcrm_get_owner_layout',
@@ -69,6 +70,7 @@ describe('owner profile through built CLI stdio', () => {
     const c = await connect(true);
     const names = (await c.client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual([
+      'cigcrm_preview_created_delete',
       'cigcrm_preview_lead_delete',
       'cigcrm_layout_catalog',
       'cigcrm_get_owner_layout',
@@ -78,6 +80,7 @@ describe('owner profile through built CLI stdio', () => {
       'cigcrm_get_owner_contact',
       'cigcrm_get_owner_lead',
       'cigcrm_get_owner_design',
+      'cigcrm_propose_created_delete',
       'cigcrm_propose_environment_rename',
       'cigcrm_propose_lead_delete',
       'cigcrm_propose_layout_create',

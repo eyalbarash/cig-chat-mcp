@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, permanent business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes nine reads; explicit proposal opt-in exposes 22 tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes ten reads; explicit proposal opt-in exposes 24 tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Use the built binary with `--crm-owner`. It never registers send, approval/execu
 | `cigcrm_propose_client_create`  | Required name plus four client fields; server ID, active, empty notes             |
 | `cigcrm_propose_contact_create` | Same seven contact fields; unassigned, non-primary, name/email/phone required     |
 
-All thirteen proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
+All fourteen proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
 
 The returned relative `approval_path` opens the trusted CRM owner session. Only the active configured super_admin can approve the exact resource/operation/target/normalized values and immutable before-state once, within ten minutes. An API key, model, CRM text or Boolean cannot approve. Create IDs are server-assigned once. Changed identity, values, target, resource or operation conflict with the idempotency key. Expired/denied/replayed approvals, stale safety context and changed server authorization fail closed. No automatic retries; `executing`/`execution_uncertain` requires manual reconciliation.
 
@@ -90,3 +90,7 @@ Converted, signup, company, user, partner attribution, checkout, standing order 
 ### Environment display name
 
 `cigcrm_propose_environment_rename` takes environment_id, display_name and request_key. Preview includes the current company, plan, state, revision and the exact internal timelines that will receive the old and new name. Existing CRM timeline entries persist as business history separately from the minimal approval audit. The change is rejected on stale state, ambiguous cross-company email matches or more than 40 timeline destinations. The actual trigger output must equal the frozen set or the transaction rolls back. Only active, suspended and legacy_manual rows are eligible. A rename does not rename the upstream workspace, change its plan or operate billing. Synthetic acceptance covers five timeline rows via the original activity trigger.
+
+### Permanent undo for new client and contact records
+
+Use `cigcrm_preview_created_delete` with record_id. Pass the snapshot without id under expected in `cigcrm_propose_created_delete` with record_id and a new UUID request_key. The server requires a successful creation by this owner within the last 24 hours, matching the row creation timestamp. The record must remain untouched and unlinked. A contact must have only the original default preferences. The existing delete_contact_detach function must return zero detachments. Default contact preferences are permanently removed. The original approval history remains. Active links, labels and unfamiliar FK paths block the operation. This is not a general purge for historic records. Synthetic coverage uses minimal FK blockers and empty label tables. Recheck the complete production-equivalent schema, sync metadata, labels and logical links in isolated staging before any activation.

@@ -189,6 +189,13 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
   }
   if (scopes.has('mcp-owner:read')) {
     tool(
+      'cigcrm_preview_created_delete',
+      'Check an untouched owner-created client or contact under 24h old for permanent deletion. Supply returned fields except id as expected.',
+      z.object({ record_id: z.string().uuid() }).strict(),
+      true,
+      (a) => request('GET', 'records/undo_created/' + String(a.record_id)),
+    );
+    tool(
       'cigcrm_preview_lead_delete',
       'Check one unlinked lead for soft deletion. Supply the returned fields except id as expected. No restore or permanent purge.',
       z.object({ lead_id: z.string().uuid() }).strict(),
@@ -261,6 +268,32 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       );
   }
   if (env.CIGCRM_WRITES_ENABLED === 'true' && scopes.has('mcp-owner:propose')) {
+    tool(
+      'cigcrm_propose_created_delete',
+      'Request permanent deletion of a new, unlinked owner-created client or contact. Default contact preferences are removed. Separate approval required.',
+      z
+        .object({
+          request_key: z.string().uuid(),
+          record_id: z.string().uuid(),
+          expected: z
+            .object({
+              record_kind: z.enum(['contacts', 'clients']),
+              record_label: z.string().min(1).max(500),
+              row_version: z.string().regex(/^[0-9]{1,10}$/),
+              creation_request: z.string().uuid(),
+            })
+            .strict(),
+        })
+        .strict(),
+      false,
+      (a) =>
+        request('POST', 'records/undo_created/changes', {
+          operation: 'delete',
+          request_key: a.request_key,
+          record_id: a.record_id,
+          expected: a.expected,
+        }),
+    );
     tool(
       'cigcrm_propose_environment_rename',
       'Change the internal environment display name and record on related CRM timelines. No provider, plan or billing change. Owner approval required.',
