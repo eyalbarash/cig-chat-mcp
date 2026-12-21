@@ -1,0 +1,128 @@
+{
+  "project": "P015 WWW / Portal / CRM",
+  "date": "2026-12-21",
+  "tested_source": {
+    "mcp": "b90a329",
+    "crm": "18930d58"
+  },
+  "scope": "local company profile only; synthetic data; no login, credentials, production access, push, deploy or Actions",
+  "isolation": {
+    "temporary_config_and_work_directory": true,
+    "existing_user_configuration_modified": false,
+    "inherited_environment": "explicit allowlist only; no existing auth environment",
+    "external_network": "OS sandbox denies network except localhost",
+    "existing_auth_files": "OS sandbox denies original Codex/Claude config, keychains, SSH and .config directories",
+    "model_inference_invoked": false
+  },
+  "codex": {
+    "version": "0.179.0-alpha.5.1",
+    "actual_host": "installed codex app-server --stdio",
+    "initialize": true,
+    "ephemeral_thread": true,
+    "instruction_sources": [],
+    "runtime_status": "connected",
+    "server": "cigchat-crm-company",
+    "tools": ["cigcrm_get_lead", "cigcrm_search_leads"],
+    "tool_call": {
+      "tool": "cigcrm_search_leads",
+      "arguments": {
+        "q": "Synthetic",
+        "limit": 2
+      },
+      "isError": false,
+      "data": {
+        "data": [
+          {
+            "id": "30000000-0000-4000-8000-000000000003",
+            "full_name": "Synthetic Alpha",
+            "company_id": "10000000-0000-4000-8000-000000000001",
+            "stage": "new",
+            "status_slug": null
+          }
+        ],
+        "returned": 1,
+        "limit": 2,
+        "truncated": false
+      }
+    },
+    "http_requests": ["/api/ext/mcp-company/leads?q=Synthetic&limit=2"],
+    "limit": "Programmatic app-server MCP runtime verified, not TUI/desktop UI or model-driven tool selection. Automatic external Responses WebSocket preconnect was blocked by the OS sandbox and was not retried."
+  },
+  "claude_code": {
+    "version": "2.1.353",
+    "actual_host": "installed native Claude Code --bare --restricted --strict-mcp-config --setting-sources empty",
+    "configuration": "explicit temporary --mcp-config; temporary CLAUDE_CONFIG_DIR",
+    "mcp_list_command": {
+      "exit": 0,
+      "displayed": "No MCP servers configured. Use `claude mcp add` to add a server.",
+      "limit": "Management subcommand did not display runtime --mcp-config servers in this invocation."
+    },
+    "print_command": {
+      "exit": 1,
+      "api_error": "no_credential",
+      "result": "Not logged in · Please run /login",
+      "duration_api_ms": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "observed_mcp_wire": [
+      {
+        "direction": "client_to_mcp",
+        "id": "server-discover-probe-1",
+        "method": "server/discover"
+      },
+      {
+        "direction": "mcp_to_client",
+        "id": "server-discover-probe-1"
+      },
+      {
+        "direction": "client_to_mcp",
+        "id": 0,
+        "method": "initialize"
+      },
+      {
+        "direction": "mcp_to_client",
+        "id": 0
+      },
+      {
+        "direction": "client_to_mcp",
+        "method": "notifications/initialized"
+      },
+      {
+        "direction": "client_to_mcp",
+        "id": 1,
+        "method": "tools/list"
+      },
+      {
+        "direction": "mcp_to_client",
+        "id": 1,
+        "tools": ["cigcrm_search_leads", "cigcrm_get_lead"]
+      }
+    ],
+    "http_requests": [],
+    "read_tool_call_proven": false,
+    "status": "MCP discovery proven on the wire; user-visible tool inventory and tool execution not proven. Missing auth is a blocker under no-login/no-secrets conditions; no retry/login/credential access."
+  },
+  "company_matrix_evidence": {
+    "test": "apps/crm/test/ext-mcp-company.test.ts",
+    "run": "10/10 tests passed with CRM_MCP_TEST_CLI pointing to the built CLI",
+    "accounts": "two synthetic companies with real CRM route handlers and existing credential resolver, FakeDb only",
+    "verified": [
+      "A list/search results include A only",
+      "B list/search results include B only",
+      "own detail succeeds for A and B",
+      "foreign detail returns 404 in both directions",
+      "foreign-name search returns [] in both directions",
+      "unfiltered list rejected before HTTP",
+      "all absent resource tools rejected for both companies with zero HTTP requests",
+      "all observed requests use GET /api/ext/mcp-company/leads; no legacy fallback"
+    ],
+    "not_exposed": [
+      "contacts list/detail/search/related",
+      "clients list/detail/search/related",
+      "tasks list/detail/search/related",
+      "followups list/detail/search/related",
+      "lead related resources"
+    ]
+  }
+}
