@@ -91,9 +91,13 @@ describe('owner profile through built CLI stdio', () => {
       'cigcrm_propose_contact_update',
       'cigcrm_propose_lead_update',
       'cigcrm_propose_design_update',
+      'cigcrm_propose_supplier_update',
+      'cigcrm_propose_radar_x_update',
+      'cigcrm_propose_radar_instagram_update',
       'cigcrm_propose_client_create',
       'cigcrm_propose_contact_create',
       'cigcrm_propose_design_create',
+      'cigcrm_propose_supplier_create',
     ]);
     const args = {
       request_key: '10000000-0000-4000-8000-000000000001',
@@ -138,6 +142,18 @@ describe('owner profile through built CLI stdio', () => {
       [
         'cigcrm_propose_contact_update',
         { request_key: key, contact_id: key, changes: { is_primary: true } },
+      ],
+      [
+        'cigcrm_propose_supplier_update',
+        { request_key: key, supplier_id: key, changes: { bank: 'forbidden' } },
+      ],
+      [
+        'cigcrm_propose_radar_x_update',
+        { request_key: key, profile_id: key, changes: { enabled: true } },
+      ],
+      [
+        'cigcrm_propose_radar_instagram_update',
+        { request_key: key, profile_id: key, changes: { username: 'blocked' } },
       ],
       [
         'cigcrm_propose_design_update',

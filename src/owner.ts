@@ -1,7 +1,15 @@
 /** Personal admin profile. API credential can propose, never approve or execute. */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { clientFields, clientCreateFields, contactFields, leadFields } from './owner-policy.js';
+import {
+  supplierFields,
+  supplierCreate,
+  radarLabel,
+  clientFields,
+  clientCreateFields,
+  contactFields,
+  leadFields,
+} from './owner-policy.js';
 
 const objectKey = z.enum([
   'companies',
@@ -403,6 +411,9 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       ['contacts', 'contact_id', 'contact', contactFields],
       ['leads', 'lead_id', 'lead', leadFields],
       ['designs', 'design_id', 'design', designFields],
+      ['suppliers', 'supplier_id', 'supplier', supplierFields],
+      ['radar_x_profiles', 'profile_id', 'radar_x', radarLabel],
+      ['radar_instagram_profiles', 'profile_id', 'radar_instagram', radarLabel],
     ] as const)
       tool(
         'cigcrm_propose_' + name + '_update',
@@ -434,12 +445,15 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       ['clients', 'client', clientCreateFields],
       ['contacts', 'contact', contactFields],
       ['designs', 'design', designFields],
+      ['suppliers', 'supplier', supplierCreate],
     ] as const)
       tool(
         'cigcrm_propose_' + name + '_create',
-        resource === 'designs'
-          ? 'Save a personal CRM display preset and apply it only in the approving browser after owner approval.'
-          : 'Propose creating one ' +
+        resource === 'suppliers'
+          ? 'Create an inactive manual supplier draft with no billing or banking fields after owner approval.'
+          : resource === 'designs'
+            ? 'Save a personal CRM display preset and apply it only in the approving browser after owner approval.'
+            : 'Propose creating one ' +
               name +
               '. The owner must approve; the server allocates a stable new record ID. Contacts are unassigned and non-primary; clients start active with empty notes. No external operation or message is requested.',
         z

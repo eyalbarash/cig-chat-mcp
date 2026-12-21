@@ -74,3 +74,16 @@ export const leadFields = {
   preferred_channel: z.enum(['whatsapp', 'phone', 'email']).nullable().optional(),
   preferred_hours: text.optional(),
 };
+export const supplierFields = {
+  description: text.optional(),
+  first_name: text.optional(),
+  last_name: text.optional(),
+  website: website.optional(),
+  address_country: text.optional(),
+  address_street: text.optional(),
+  address_no: text.optional(),
+  address_zip: text.optional(),
+  address_city: text.optional(),
+};
+export const supplierCreate = { name: z.string().trim().min(1).max(160), ...supplierFields };
+export const radarLabel = { label: z.string().trim().min(1).max(120).nullable() };

@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes ten reads; explicit proposal opt-in exposes 24 tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes ten reads; explicit proposal opt-in exposes 28 tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Use the built binary with `--crm-owner`. It never registers send, approval/execu
 | `cigcrm_propose_client_create`  | Required name plus four client fields; server ID, active, empty notes             |
 | `cigcrm_propose_contact_create` | Same seven contact fields; unassigned, non-primary, name/email/phone required     |
 
-All fourteen proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
+All eighteen proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
 
 The returned relative `approval_path` opens the trusted CRM owner session. Only the active configured super_admin can approve the exact resource/operation/target/normalized values and immutable before-state once, within ten minutes. An API key, model, CRM text or Boolean cannot approve. Create IDs are server-assigned once. Changed identity, values, target, resource or operation conflict with the idempotency key. Expired/denied/replayed approvals, stale safety context and changed server authorization fail closed. No automatic retries; `executing`/`execution_uncertain` requires manual reconciliation.
 
@@ -42,11 +42,11 @@ An approved disposable native M5 environment is now available through the compan
 
 ## Personal display and additional record reads
 
-The owner profile covers selected detail fields for 14 registry entries. Client, lead and contact tools retain their existing write limits. Use `cigcrm_get_owner_record` with `object` and `record_id` for these read-only projections. This is not a list, search or export endpoint.
+The owner profile covers selected detail fields for 14 registry entries. Client, lead and contact tools retain their existing write limits. Use `cigcrm_get_owner_record` with `object` and `record_id` for these fixed read projections. This is not a list, search or export endpoint.
 
 | Object                                     | Fields besides the primary key        | Write boundary                                        |
 | ------------------------------------------ | ------------------------------------- | ----------------------------------------------------- |
-| suppliers                                  | name, company_name                    | Supplier matching and finance need separate review    |
+| suppliers | name, company_name, is_active and nine profile fields | Inactive draft creation and guarded profile edits only |
 | partners                                   | display_name, is_active               | Affiliate and commission lifecycle                    |
 | features                                   | name_he, name_en, category, is_active | Public catalog publication                            |
 | plans                                      | slug, name_he, family, is_active      | Pricing and provisioning dependencies                 |
@@ -54,7 +54,7 @@ The owner profile covers selected detail fields for 14 registry entries. Client,
 | environments                               | display_name, status, plan_slug       | Provisioning and suspension                           |
 | subscriptions                              | status, cycle_start, next_renewal_at  | Billing lifecycle                                     |
 | uchat_workspaces_mirror                    | name, plan, is_paused                 | External mirror, decimal workspace ID up to 15 digits |
-| radar_instagram_profiles, radar_x_profiles | username, label, enabled              | Scheduled external polling                            |
+| radar_instagram_profiles, radar_x_profiles | username, label, enabled | Display label only |
 | radar_youtube_channels                     | handle, label, enabled                | Scheduled polling, UC channel ID plus 22 characters   |
 
 Other IDs use UUIDs. Tests use minimal synthetic tables, not a full schema replay. Additional modules outside the registry still need domain mapping, including tickets, tasks, meetings and campaigns.
@@ -94,3 +94,9 @@ Converted, signup, company, user, partner attribution, checkout, standing order 
 ### Permanent undo for new client and contact records
 
 Use `cigcrm_preview_created_delete` with record_id. Pass the snapshot without id under expected in `cigcrm_propose_created_delete` with record_id and a new UUID request_key. The server requires a successful creation by this owner within the last 24 hours, matching the row creation timestamp. The record must remain untouched and unlinked. A contact must have only the original default preferences. The existing delete_contact_detach function must return zero detachments. Default contact preferences are permanently removed. The original approval history remains. Active links, labels and unfamiliar FK paths block the operation. This is not a general purge for historic records. Synthetic coverage uses minimal FK blockers and empty label tables. Recheck the complete production-equivalent schema, sync metadata, labels and logical links in isolated staging before any activation.
+
+### Supplier drafts and Radar labels
+
+`cigcrm_propose_supplier_create` uses request_key and values with a required name and optional profile fields. The new supplier is inactive with manual invoice collection. `cigcrm_propose_supplier_update` uses request_key, supplier_id and changes. Profile fields are description, first_name, last_name, website, address_country, address_street, address_no, address_zip and address_city. Banking, tax, activation, matching and invoice-source settings are excluded.
+
+`cigcrm_propose_radar_x_update` and `cigcrm_propose_radar_instagram_update` use request_key, profile_id and changes containing only label. They preserve the account identity, schedule and enabled state. Read back via `cigcrm_get_owner_record`. All these tools require a separate approval. Synthetic tests cover profile edits, display labels and rejection of protected fields. No live synchronizer or external scheduler is tested.
