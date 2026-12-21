@@ -56,6 +56,8 @@ describe('owner profile through built CLI stdio', () => {
     expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
       'cigcrm_client_update_status',
       'cigcrm_get_owner_client',
+      'cigcrm_get_owner_contact',
+      'cigcrm_get_owner_lead',
     ]);
   });
   it('only exposes propose/status after explicit opt-in; no tool can approve or execute', async () => {
@@ -64,18 +66,33 @@ describe('owner profile through built CLI stdio', () => {
     expect(names).toEqual([
       'cigcrm_client_update_status',
       'cigcrm_get_owner_client',
+      'cigcrm_get_owner_contact',
+      'cigcrm_get_owner_lead',
       'cigcrm_propose_client_update',
+      'cigcrm_propose_contact_update',
+      'cigcrm_propose_lead_update',
+      'cigcrm_propose_client_create',
+      'cigcrm_propose_contact_create',
     ]);
     const args = {
       request_key: '10000000-0000-4000-8000-000000000001',
       client_id: '20000000-0000-4000-8000-000000000002',
-      changes: { name: 'Synthetic owner update' },
+      changes: { hp_tax_id: 'Synthetic tax update' },
     };
     expect(
       (await c.client.callTool({ name: 'cigcrm_propose_client_update', arguments: args })).isError,
     ).toBe(false);
     expect(c.requests).toEqual([
-      { method: 'POST', path: '/api/ext/mcp-owner/company-updates', body: args },
+      {
+        method: 'POST',
+        path: '/api/ext/mcp-owner/records/clients/changes',
+        body: {
+          request_key: args.request_key,
+          operation: 'update',
+          record_id: args.client_id,
+          changes: args.changes,
+        },
+      },
     ]);
     expect(
       (
@@ -88,6 +105,27 @@ describe('owner profile through built CLI stdio', () => {
     for (const name of ['cigcrm_approve', 'cigcrm_execute', 'cigcrm_delete_client'])
       expect((await c.client.callTool({ name, arguments: {} })).isError).toBe(true);
     expect(c.requests).toHaveLength(1);
+  });
+  it('rejects external effects and technical fields before HTTP dispatch', async () => {
+    const c = await connect(true),
+      key = '10000000-0000-4000-8000-000000000001';
+    for (const [name, args] of [
+      [
+        'cigcrm_propose_client_update',
+        { request_key: key, client_id: key, changes: { name: 'external sync' } },
+      ],
+      [
+        'cigcrm_propose_contact_update',
+        { request_key: key, contact_id: key, changes: { is_primary: true } },
+      ],
+      [
+        'cigcrm_propose_lead_update',
+        { request_key: key, lead_id: key, changes: { stage: 'converted' } },
+      ],
+      ['cigcrm_propose_lead_create', { request_key: key, values: { full_name: 'not exposed' } }],
+    ] as const)
+      expect((await c.client.callTool({ name, arguments: args })).isError).toBe(true);
+    expect(c.requests).toHaveLength(0);
   });
   it('company profile remains isolated even if the owner opt-in flag is present', async () => {
     const c = await connect(true, '--crm-company');
