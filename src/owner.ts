@@ -262,6 +262,30 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
   }
   if (env.CIGCRM_WRITES_ENABLED === 'true' && scopes.has('mcp-owner:propose')) {
     tool(
+      'cigcrm_propose_environment_rename',
+      'Change the internal environment display name and record on related CRM timelines. No provider, plan or billing change. Owner approval required.',
+      z
+        .object({
+          request_key: z.string().uuid(),
+          environment_id: z.string().uuid(),
+          display_name: z
+            .string()
+            .trim()
+            .min(1)
+            .max(80)
+            .regex(/^[\p{L}\p{M}\p{N} .,'״׳()_/-]+$/u),
+        })
+        .strict(),
+      false,
+      (a) =>
+        request('POST', 'records/environment_names/changes', {
+          request_key: a.request_key,
+          operation: 'update',
+          record_id: a.environment_id,
+          changes: { display_name: a.display_name },
+        }),
+    );
+    tool(
       'cigcrm_propose_lead_delete',
       'Request soft deletion of one eligible lead. Clears the reminder and closes new-lead alerts. Owner approval required.',
       z
