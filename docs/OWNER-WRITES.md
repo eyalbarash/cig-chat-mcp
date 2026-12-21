@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes eight reads; explicit proposal opt-in exposes nineteen tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, permanent business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes nine reads; explicit proposal opt-in exposes 21 tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Use the built binary with `--crm-owner`. It never registers send, approval/execu
 | `cigcrm_propose_client_create`  | Required name plus four client fields; server ID, active, empty notes             |
 | `cigcrm_propose_contact_create` | Same seven contact fields; unassigned, non-primary, name/email/phone required     |
 
-All eleven proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
+All twelve proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
 
 The returned relative `approval_path` opens the trusted CRM owner session. Only the active configured super_admin can approve the exact resource/operation/target/normalized values and immutable before-state once, within ten minutes. An API key, model, CRM text or Boolean cannot approve. Create IDs are server-assigned once. Changed identity, values, target, resource or operation conflict with the idempotency key. Expired/denied/replayed approvals, stale safety context and changed server authorization fail closed. No automatic retries; `executing`/`execution_uncertain` requires manual reconciliation.
 
@@ -80,3 +80,9 @@ Use `cigcrm_propose_layout_create` with a UUID request_key and the following exa
 Use the returned record_id as layout_id with `cigcrm_get_owner_layout`. For `cigcrm_propose_layout_update` supply layout_id, a fresh request_key and the complete replacement under changes. For `cigcrm_propose_layout_delete` supply layout_id, a fresh request_key and the exact saved layout under expected. Approve separately. One layout per owner and object. Deletion restores defaults on reload. It never deletes CRM business data.
 
 Personal sections take effect on the next record load. Unmentioned fields remain visible unless the shared layout hid them. Required fields cannot be hidden. On the full grid choose החלת הפריסה שלי to load the columns as a draft. Filters and saved views are unchanged. Widths are minimum pixel widths in the desktop table. The fixture proves the approval UI and persistence, not the full Next.js application.
+
+### Soft deletion of one eligible lead
+
+Call `cigcrm_preview_lead_delete` with lead_id. Use the returned snapshot without id as expected in `cigcrm_propose_lead_delete`, together with lead_id and a UUID request_key. Authorization, expiry, exact row version and eligibility are rechecked under lock. Approval hides the lead, clears next_nag_at and marks outstanding alerts handled. Read-back checks the request marker and alert fields. It never hard deletes or restores a lead.
+
+Converted, signup, company, user, partner attribution, checkout, standing order and Google or platform outbox links block this operation. The fixture uses actual contact queue triggers but does not reproduce the entire production labels subsystem or live workers. Test only. The synthetic acceptance check resets its single archived example before each run and waits 61 seconds between request groups to respect rate limits. Allow one minute after another run.

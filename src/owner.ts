@@ -189,6 +189,13 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
   }
   if (scopes.has('mcp-owner:read')) {
     tool(
+      'cigcrm_preview_lead_delete',
+      'Check one unlinked lead for soft deletion. Supply the returned fields except id as expected. No restore or permanent purge.',
+      z.object({ lead_id: z.string().uuid() }).strict(),
+      true,
+      (a) => request('GET', 'records/lead_archive/' + String(a.lead_id)),
+    );
+    tool(
       'cigcrm_layout_catalog',
       'Get allowed form fields and grid columns for a CRM object. Required fields cannot be hidden. Include primary columns.',
       z.object({ object_key: objectKey }).strict(),
@@ -254,6 +261,33 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       );
   }
   if (env.CIGCRM_WRITES_ENABLED === 'true' && scopes.has('mcp-owner:propose')) {
+    tool(
+      'cigcrm_propose_lead_delete',
+      'Request soft deletion of one eligible lead. Clears the reminder and closes new-lead alerts. Owner approval required.',
+      z
+        .object({
+          request_key: z.string().uuid(),
+          lead_id: z.string().uuid(),
+          expected: z
+            .object({
+              full_name: z.string().max(500).nullable(),
+              stage: z.enum(['new', 'contacted', 'qualified', 'lost']),
+              row_version: z.string().regex(/^[0-9]{1,10}$/),
+              has_reminder: z.boolean(),
+              alert_pending: z.boolean(),
+            })
+            .strict(),
+        })
+        .strict(),
+      false,
+      (a) =>
+        request('POST', 'records/lead_archive/changes', {
+          operation: 'delete',
+          request_key: a.request_key,
+          record_id: a.lead_id,
+          expected: a.expected,
+        }),
+    );
     for (const operation of ['create', 'update', 'delete'] as const) {
       const schema =
         operation === 'create'
