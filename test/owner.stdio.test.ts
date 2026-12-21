@@ -72,6 +72,7 @@ describe('owner profile through built CLI stdio', () => {
       'cigcrm_get_owner_contact',
       'cigcrm_get_owner_lead',
       'cigcrm_get_owner_design',
+      'cigcrm_propose_design_delete',
       'cigcrm_propose_client_update',
       'cigcrm_propose_contact_update',
       'cigcrm_propose_lead_update',

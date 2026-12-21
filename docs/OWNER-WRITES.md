@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, delete, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes six reads; explicit proposal opt-in exposes thirteen tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes six reads; explicit proposal opt-in exposes fourteen tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ Use the built binary with `--crm-owner`. It never registers send, approval/execu
 | `cigcrm_propose_client_create`  | Required name plus four client fields; server ID, active, empty notes             |
 | `cigcrm_propose_contact_create` | Same seven contact fields; unassigned, non-primary, name/email/phone required     |
 
-All seven proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
+All eight proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
 
 The returned relative `approval_path` opens the trusted CRM owner session. Only the active configured super_admin can approve the exact resource/operation/target/normalized values and immutable before-state once, within ten minutes. An API key, model, CRM text or Boolean cannot approve. Create IDs are server-assigned once. Changed identity, values, target, resource or operation conflict with the idempotency key. Expired/denied/replayed approvals, stale safety context and changed server authorization fail closed. No automatic retries; `executing`/`execution_uncertain` requires manual reconciliation.
 
@@ -61,4 +61,8 @@ Other IDs use UUIDs. Tests use minimal synthetic tables, not a full schema repla
 
 Use `cigcrm_propose_design_create` with a fresh UUID request_key and values such as `{"theme":"dark","navigation":"vertical","collapsed":true}`. Replace all three via `cigcrm_propose_design_update` with request_key, design_id and changes. Use `cigcrm_get_owner_design` with design_id to read the stored preset. Allowed values are light/dark, vertical/horizontal and a boolean. No arbitrary CSS, HTML, remote assets or shared brand changes.
 
-Approval saves the owner-bound preset and the approval page sets the existing browser cookies on success. Theme applies immediately and navigation on reload. The preview is schematic. Cookie changes affect services on the same origin. Browser storage is separate from the database transaction. Read-back proves the saved preset only. A lost response or disabled cookies can leave the browser unchanged. Use the standard theme and navigation controls to correct it. No delete, global layout changes or automatic synchronization across devices.
+Approval saves the owner-bound preset and the approval page sets the existing browser cookies on success. Theme applies immediately and navigation on reload. The preview is schematic. Cookie changes affect services on the same origin. Browser storage is separate from the database transaction. Read-back proves the saved preset only. A lost response or disabled cookies can leave the browser unchanged. Use the standard theme and navigation controls to correct it. No global layout changes or automatic synchronization across devices.
+
+### Personal preset deletion
+
+`cigcrm_propose_design_delete` takes request_key, design_id and expected (the exact theme, navigation and collapsed values). Check the original request status after a lost response. Owner approval permanently removes one matching saved preset. A stale snapshot fails. Audit, claim, compare, delete and completion share a transaction. Read-back checks absence. Browser cookies remain unchanged. This does not enable deletion of business records.

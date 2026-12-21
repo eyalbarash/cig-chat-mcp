@@ -102,7 +102,7 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
         inputSchema: schema,
         annotations: {
           readOnlyHint: readOnly,
-          destructiveHint: false,
+          destructiveHint: name.endsWith('_delete'),
           idempotentHint: true,
           openWorldHint: true,
         },
@@ -186,6 +186,25 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       );
   }
   if (env.CIGCRM_WRITES_ENABLED === 'true' && scopes.has('mcp-owner:propose')) {
+    tool(
+      'cigcrm_propose_design_delete',
+      'Request permanent deletion of one personal preset. Browser preferences stay unchanged. Owner approval required.',
+      z
+        .object({
+          request_key: z.string().uuid(),
+          design_id: z.string().uuid(),
+          expected: z.object(designFields).strict(),
+        })
+        .strict(),
+      false,
+      (a) =>
+        request('POST', 'records/designs/changes', {
+          operation: 'delete',
+          request_key: a.request_key,
+          record_id: a.design_id,
+          expected: a.expected,
+        }),
+    );
     for (const [resource, idKey, name, fields] of [
       ['clients', 'client_id', 'client', clientFields],
       ['contacts', 'contact_id', 'contact', contactFields],
