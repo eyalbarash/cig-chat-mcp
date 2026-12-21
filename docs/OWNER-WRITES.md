@@ -2,21 +2,25 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, delete, workspace, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes only four reads; explicit proposal opt-in exposes nine tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, delete, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes six reads; explicit proposal opt-in exposes thirteen tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
 | `cigcrm_get_owner_client`       | Fixed selected client detail                                                      |
 | `cigcrm_get_owner_contact`      | Fixed selected contact detail                                                     |
 | `cigcrm_get_owner_lead`         | Fixed selected lead detail; deleted leads hidden                                  |
+| `cigcrm_get_owner_record`       | One of eleven additional read projections by ID                                   |
+| `cigcrm_get_owner_design`       | Personal preset by design_id                                                      |
 | `cigcrm_client_update_status`   | Proposal state/target/expiry only; historical name covers all supported resources |
+| `cigcrm_propose_design_create`  | New personal display preset                                                       |
+| `cigcrm_propose_design_update`  | Replace all three settings                                                        |
 | `cigcrm_propose_client_update`  | 4 fields: tax ID, VAT number, website, country                                    |
 | `cigcrm_propose_contact_update` | 7 fields: first/last/full name, email, phone, role, company hint                  |
 | `cigcrm_propose_lead_update`    | 20 bounded business profile fields; no identity/status/notes                      |
 | `cigcrm_propose_client_create`  | Required name plus four client fields; server ID, active, empty notes             |
 | `cigcrm_propose_contact_create` | Same seven contact fields; unassigned, non-primary, name/email/phone required     |
 
-Last five require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
+All seven proposal tools require `CIGCRM_WRITES_ENABLED=true`, dedicated explicit `CIGCRM_SCOPES=mcp-owner:read,mcp-owner:propose` and server authorization. Supply `CIGCRM_API_TOKEN` only through the approved trusted launcher, never CLI arguments or committed configuration. Server feature flag, exact named principal, hash-only token registration and exact owner CRM identity are separately required. Local flags confer no server authority.
 
 The returned relative `approval_path` opens the trusted CRM owner session. Only the active configured super_admin can approve the exact resource/operation/target/normalized values and immutable before-state once, within ten minutes. An API key, model, CRM text or Boolean cannot approve. Create IDs are server-assigned once. Changed identity, values, target, resource or operation conflict with the idempotency key. Expired/denied/replayed approvals, stale safety context and changed server authorization fail closed. No automatic retries; `executing`/`execution_uncertain` requires manual reconciliation.
 
@@ -35,3 +39,26 @@ Issuance was not executed. The existing script changes server state even with `N
 V4 adds lead plan preference, canonical monthly inquiry range, referral source and guarded win probability (converted leads stay at 100%). The server readiness runbook mcp-owner-readiness.md separates 31 implemented / 26 source-read-only / 10 external-effect-blocked / 6 internal implementation gaps and records the local staging infrastructure findings and exact next authorization package. No extra scopes or tools were added.
 
 An approved disposable native M5 environment is now available through the companion script `scripts/local-owner-fixture.py`. Use its `mcp owner`, `mcp company-a` or `mcp company-b` subcommand as the stdio launcher; it supplies only synthetic credentials and the fixed loopback endpoint. The review/login UI is http://127.0.0.1:4410 while running. The server runbook `mcp-owner-local-environment.md` contains exact start/check/audit/cleanup commands, private credential handling, actual DB-identity and egress checks, and limits. This uses fixture auth and a minimal real PostgreSQL schema, not a complete Supabase Auth/Next deployment or a production key.
+
+## Personal display and additional record reads
+
+The owner profile covers selected detail fields for 14 registry entries. Client, lead and contact tools retain their existing write limits. Use `cigcrm_get_owner_record` with `object` and `record_id` for these read-only projections. This is not a list, search or export endpoint.
+
+| Object                                     | Fields besides the primary key        | Write boundary                                        |
+| ------------------------------------------ | ------------------------------------- | ----------------------------------------------------- |
+| suppliers                                  | name, company_name                    | Supplier matching and finance need separate review    |
+| partners                                   | display_name, is_active               | Affiliate and commission lifecycle                    |
+| features                                   | name_he, name_en, category, is_active | Public catalog publication                            |
+| plans                                      | slug, name_he, family, is_active      | Pricing and provisioning dependencies                 |
+| expenses                                   | expense_date, doc_type, currency      | Accounting source and reconciliation                  |
+| environments                               | display_name, status, plan_slug       | Provisioning and suspension                           |
+| subscriptions                              | status, cycle_start, next_renewal_at  | Billing lifecycle                                     |
+| uchat_workspaces_mirror                    | name, plan, is_paused                 | External mirror, decimal workspace ID up to 15 digits |
+| radar_instagram_profiles, radar_x_profiles | username, label, enabled              | Scheduled external polling                            |
+| radar_youtube_channels                     | handle, label, enabled                | Scheduled polling, UC channel ID plus 22 characters   |
+
+Other IDs use UUIDs. Tests use minimal synthetic tables, not a full schema replay. Additional modules outside the registry still need domain mapping, including tickets, tasks, meetings and campaigns.
+
+Use `cigcrm_propose_design_create` with a fresh UUID request_key and values such as `{"theme":"dark","navigation":"vertical","collapsed":true}`. Replace all three via `cigcrm_propose_design_update` with request_key, design_id and changes. Use `cigcrm_get_owner_design` with design_id to read the stored preset. Allowed values are light/dark, vertical/horizontal and a boolean. No arbitrary CSS, HTML, remote assets or shared brand changes.
+
+Approval saves the owner-bound preset and the approval page sets the existing browser cookies on success. Theme applies immediately and navigation on reload. The preview is schematic. Cookie changes affect services on the same origin. Browser storage is separate from the database transaction. Read-back proves the saved preset only. A lost response or disabled cookies can leave the browser unchanged. Use the standard theme and navigation controls to correct it. No delete, global layout changes or automatic synchronization across devices.

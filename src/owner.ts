@@ -3,6 +3,11 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { clientFields, clientCreateFields, contactFields, leadFields } from './owner-policy.js';
 
+const designFields = {
+  theme: z.enum(['light', 'dark']),
+  navigation: z.enum(['vertical', 'horizontal']),
+  collapsed: z.boolean(),
+};
 export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   const token = env.CIGCRM_API_TOKEN ?? '';
   if (!token || /[\r\n]/.test(token)) throw Error('CIGCRM_API_TOKEN is required.');
@@ -130,6 +135,34 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
   }
   if (scopes.has('mcp-owner:read')) {
     tool(
+      'cigcrm_get_owner_record',
+      'Read one additional CRM record by ID. UUID except decimal workspace ID or UC channel ID. Selected fields only. No edits.',
+      z
+        .object({
+          object: z.enum([
+            'suppliers',
+            'partners',
+            'features',
+            'plans',
+            'expenses',
+            'environments',
+            'subscriptions',
+            'uchat_workspaces_mirror',
+            'radar_x_profiles',
+            'radar_instagram_profiles',
+            'radar_youtube_channels',
+          ]),
+          record_id: z.union([
+            z.string().uuid(),
+            z.string().regex(/^[1-9][0-9]{0,14}$/),
+            z.string().regex(/^UC[A-Za-z0-9_-]{22}$/),
+          ]),
+        })
+        .strict(),
+      true,
+      (a) => request('GET', 'records/' + String(a.object) + '/' + String(a.record_id)),
+    );
+    tool(
       'cigcrm_client_update_status',
       'Read the status of an owner create/update intent; never automatically replay executing or uncertain work.',
       z.object({ request_id: z.string().uuid() }).strict(),
@@ -140,6 +173,7 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       ['clients', 'client_id', 'client'],
       ['contacts', 'contact_id', 'contact'],
       ['leads', 'lead_id', 'lead'],
+      ['designs', 'design_id', 'design'],
     ] as const)
       tool(
         'cigcrm_get_owner_' + name,
@@ -156,12 +190,15 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       ['clients', 'client_id', 'client', clientFields],
       ['contacts', 'contact_id', 'contact', contactFields],
       ['leads', 'lead_id', 'lead', leadFields],
+      ['designs', 'design_id', 'design', designFields],
     ] as const)
       tool(
         'cigcrm_propose_' + name + '_update',
-        'Propose a bounded ' +
-          resource +
-          ' update. No execution occurs until the human owner reviews the normalized effect in the trusted CRM. Identity, primary/link/status/notes and external effects are excluded; client name updates are blocked because they queue Google synchronization.',
+        resource === 'designs'
+          ? 'Replace one personal CRM display preset and apply it in the approving browser only after owner approval. Supply all three fields.'
+          : 'Propose a bounded ' +
+              resource +
+              ' update. No execution occurs until the human owner reviews the normalized effect in the trusted CRM. Identity, primary/link/status/notes and external effects are excluded; client name updates are blocked because they queue Google synchronization.',
         z
           .object({
             request_key: z.string().uuid(),
@@ -184,12 +221,15 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
     for (const [resource, name, fields] of [
       ['clients', 'client', clientCreateFields],
       ['contacts', 'contact', contactFields],
+      ['designs', 'design', designFields],
     ] as const)
       tool(
         'cigcrm_propose_' + name + '_create',
-        'Propose creating one ' +
-          name +
-          '. The owner must approve; the server allocates a stable new record ID. Contacts are unassigned and non-primary; clients start active with empty notes. No external operation or message is requested.',
+        resource === 'designs'
+          ? 'Save a personal CRM display preset and apply it only in the approving browser after owner approval.'
+          : 'Propose creating one ' +
+              name +
+              '. The owner must approve; the server allocates a stable new record ID. Contacts are unassigned and non-primary; clients start active with empty notes. No external operation or message is requested.',
         z
           .object({
             request_key: z.string().uuid(),

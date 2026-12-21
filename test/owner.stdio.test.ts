@@ -54,25 +54,31 @@ describe('owner profile through built CLI stdio', () => {
   it('does not expose proposals by default', async () => {
     const c = await connect();
     expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
+      'cigcrm_get_owner_record',
       'cigcrm_client_update_status',
       'cigcrm_get_owner_client',
       'cigcrm_get_owner_contact',
       'cigcrm_get_owner_lead',
+      'cigcrm_get_owner_design',
     ]);
   });
   it('only exposes propose/status after explicit opt-in; no tool can approve or execute', async () => {
     const c = await connect(true);
     const names = (await c.client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual([
+      'cigcrm_get_owner_record',
       'cigcrm_client_update_status',
       'cigcrm_get_owner_client',
       'cigcrm_get_owner_contact',
       'cigcrm_get_owner_lead',
+      'cigcrm_get_owner_design',
       'cigcrm_propose_client_update',
       'cigcrm_propose_contact_update',
       'cigcrm_propose_lead_update',
+      'cigcrm_propose_design_update',
       'cigcrm_propose_client_create',
       'cigcrm_propose_contact_create',
+      'cigcrm_propose_design_create',
     ]);
     const args = {
       request_key: '10000000-0000-4000-8000-000000000001',
@@ -118,6 +124,15 @@ describe('owner profile through built CLI stdio', () => {
         'cigcrm_propose_contact_update',
         { request_key: key, contact_id: key, changes: { is_primary: true } },
       ],
+      [
+        'cigcrm_propose_design_update',
+        {
+          request_key: key,
+          design_id: key,
+          changes: { theme: 'dark', navigation: 'vertical', collapsed: true, css: 'forbidden' },
+        },
+      ],
+      ['cigcrm_get_owner_record', { object: 'audit_logs', record_id: key }],
       [
         'cigcrm_propose_lead_update',
         { request_key: key, lead_id: key, changes: { stage: 'converted' } },
