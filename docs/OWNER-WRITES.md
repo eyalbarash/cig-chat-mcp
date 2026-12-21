@@ -104,3 +104,13 @@ Use `cigcrm_preview_created_delete` with record_id. Pass the snapshot without id
 ## Private catalog drafts
 
 With proposals enabled, use `cigcrm_propose_feature_draft_create` with a fresh request_key and values including key and name_he. Read back via `cigcrm_get_owner_record` (features). Use `cigcrm_propose_feature_draft_update` with feature_id, request_key and changes to name_he, name_en, description_he, icon, category or sort_order. Only drafts with both is_active and show_on_www false qualify. Both flags are forced false on creation and checked again on update. Key is immutable. Approval is separate. No publishing, plan links or removal.
+
+## Optional personal grid rules
+
+Read `cigcrm_layout_catalog` first. Use only columns marked sortable and operators listed for the field. In a complete layout replacement, optional sort accepts 1–3 unique keys in priority order. Optional filter accepts one group and one level of subgroups, AND/OR, up to 12 children per group and 20 conditions total. The existing 6500-character layout limit still applies. Example values for `cigcrm_propose_layout_create` or changes for `cigcrm_propose_layout_update`:
+
+```json
+{"object_key":"companies","sections":[],"columns":[],"sort":[{"key":"name","dir":"asc"}],"filter":{"kind":"group","conjunction":"or","children":[{"kind":"cond","field":"name","op":"contains","value":"דוגמה"},{"kind":"cond","field":"name","op":"is_empty"}]}}
+```
+
+After separate approval, choose החלת הפריסה שלי on the shared grid. Supplied grid settings replace their parts of the active draft, including the filter. Omitted settings leave that draft unchanged. A saved view is unchanged until explicitly saved. Empty sections restore the default form. Use synthetic filter values for tests. Keep secrets out of filter literals.

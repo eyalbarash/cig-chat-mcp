@@ -37,9 +37,57 @@ const title = z
   .max(50)
   .regex(/^[\p{L}\p{M}\p{N} .,'״׳()_/-]+$/u);
 const span = z.union([z.literal(1), z.literal(2)]);
+const layoutCondition = z
+  .object({
+    kind: z.literal('cond'),
+    field: key,
+    op: key,
+    value: z
+      .union([
+        z.string().trim().min(1).max(200),
+        z.number().finite(),
+        z.boolean(),
+        z.array(z.string().trim().min(1).max(100)).min(1).max(20),
+        z
+          .object({
+            mode: key,
+            n: z.number().int().min(0).max(3650).optional(),
+            date: z.string().date().optional(),
+            at: z.string().datetime().optional(),
+          })
+          .strict(),
+        z.object({ from: z.string().date(), to: z.string().date() }).strict(),
+      ])
+      .optional(),
+  })
+  .strict();
+const junction = z.enum(['and', 'or']);
+const subgroup = z
+  .object({
+    kind: z.literal('group'),
+    conjunction: junction,
+    children: z.array(layoutCondition).min(1).max(12),
+  })
+  .strict();
 const layoutInput = z
   .object({
     object_key: objectKey,
+    sort: z
+      .array(z.object({ key, dir: z.enum(['asc', 'desc']) }).strict())
+      .min(1)
+      .max(3)
+      .optional(),
+    filter: z
+      .object({
+        kind: z.literal('group'),
+        conjunction: junction,
+        children: z
+          .array(z.union([layoutCondition, subgroup]))
+          .min(1)
+          .max(12),
+      })
+      .strict()
+      .optional(),
     sections: z
       .array(
         z
