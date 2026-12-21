@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes ten reads; explicit proposal opt-in exposes 28 tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes ten reads; explicit proposal opt-in exposes 30 tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ The owner profile covers selected detail fields for 14 registry entries. Client,
 | ------------------------------------------ | ------------------------------------- | ----------------------------------------------------- |
 | suppliers | name, company_name, is_active and nine profile fields | Inactive draft creation and guarded profile edits only |
 | partners                                   | display_name, is_active               | Affiliate and commission lifecycle                    |
-| features                                   | name_he, name_en, category, is_active | Public catalog publication                            |
+| features | key, name_he, name_en, description_he, icon, category, sort_order, is_active, show_on_www | Inactive private drafts only. Publication and activation blocked. |
 | plans                                      | slug, name_he, family, is_active      | Pricing and provisioning dependencies                 |
 | expenses                                   | expense_date, doc_type, currency      | Accounting source and reconciliation                  |
 | environments                               | display_name, status, plan_slug       | Provisioning and suspension                           |
@@ -100,3 +100,7 @@ Use `cigcrm_preview_created_delete` with record_id. Pass the snapshot without id
 `cigcrm_propose_supplier_create` uses request_key and values with a required name and optional profile fields. The new supplier is inactive with manual invoice collection. `cigcrm_propose_supplier_update` uses request_key, supplier_id and changes. Profile fields are description, first_name, last_name, website, address_country, address_street, address_no, address_zip and address_city. Banking, tax, activation, matching and invoice-source settings are excluded.
 
 `cigcrm_propose_radar_x_update` and `cigcrm_propose_radar_instagram_update` use request_key, profile_id and changes containing only label. They preserve the account identity, schedule and enabled state. Read back via `cigcrm_get_owner_record`. All these tools require a separate approval. Synthetic tests cover profile edits, display labels and rejection of protected fields. No live synchronizer or external scheduler is tested.
+
+## Private catalog drafts
+
+With proposals enabled, use `cigcrm_propose_feature_draft_create` with a fresh request_key and values including key and name_he. Read back via `cigcrm_get_owner_record` (features). Use `cigcrm_propose_feature_draft_update` with feature_id, request_key and changes to name_he, name_en, description_he, icon, category or sort_order. Only drafts with both is_active and show_on_www false qualify. Both flags are forced false on creation and checked again on update. Key is immutable. Approval is separate. No publishing, plan links or removal.

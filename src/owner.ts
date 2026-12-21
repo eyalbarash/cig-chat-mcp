@@ -2,6 +2,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import {
+  featureFields,
+  featureCreate,
   supplierFields,
   supplierCreate,
   radarLabel,
@@ -411,15 +413,18 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       ['contacts', 'contact_id', 'contact', contactFields],
       ['leads', 'lead_id', 'lead', leadFields],
       ['designs', 'design_id', 'design', designFields],
+      ['features', 'feature_id', 'feature_draft', featureFields],
       ['suppliers', 'supplier_id', 'supplier', supplierFields],
       ['radar_x_profiles', 'profile_id', 'radar_x', radarLabel],
       ['radar_instagram_profiles', 'profile_id', 'radar_instagram', radarLabel],
     ] as const)
       tool(
         'cigcrm_propose_' + name + '_update',
-        resource === 'designs'
-          ? 'Replace one personal CRM display preset and apply it in the approving browser only after owner approval. Supply all three fields.'
-          : 'Propose a bounded ' +
+        resource === 'features'
+          ? 'Edit an inactive, hidden feature draft. Publication, plan links and key changes are prohibited. Separate approval required.'
+          : resource === 'designs'
+            ? 'Replace one personal CRM display preset and apply it in the approving browser only after owner approval. Supply all three fields.'
+            : 'Propose a bounded ' +
               resource +
               ' update. No execution occurs until the human owner reviews the normalized effect in the trusted CRM. Identity, primary/link/status/notes and external effects are excluded; client name updates are blocked because they queue Google synchronization.',
         z
@@ -445,17 +450,20 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       ['clients', 'client', clientCreateFields],
       ['contacts', 'contact', contactFields],
       ['designs', 'design', designFields],
+      ['features', 'feature_draft', featureCreate],
       ['suppliers', 'supplier', supplierCreate],
     ] as const)
       tool(
         'cigcrm_propose_' + name + '_create',
-        resource === 'suppliers'
-          ? 'Create an inactive manual supplier draft with no billing or banking fields after owner approval.'
-          : resource === 'designs'
-            ? 'Save a personal CRM display preset and apply it only in the approving browser after owner approval.'
-            : 'Propose creating one ' +
-              name +
-              '. The owner must approve; the server allocates a stable new record ID. Contacts are unassigned and non-primary; clients start active with empty notes. No external operation or message is requested.',
+        resource === 'features'
+          ? 'Create an inactive, hidden feature draft. No plan assignments or publication. Separate approval required.'
+          : resource === 'suppliers'
+            ? 'Create an inactive manual supplier draft with no billing or banking fields after owner approval.'
+            : resource === 'designs'
+              ? 'Save a personal CRM display preset and apply it only in the approving browser after owner approval.'
+              : 'Propose creating one ' +
+                name +
+                '. The owner must approve; the server allocates a stable new record ID. Contacts are unassigned and non-primary; clients start active with empty notes. No external operation or message is requested.',
         z
           .object({
             request_key: z.string().uuid(),

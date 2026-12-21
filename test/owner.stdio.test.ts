@@ -91,12 +91,14 @@ describe('owner profile through built CLI stdio', () => {
       'cigcrm_propose_contact_update',
       'cigcrm_propose_lead_update',
       'cigcrm_propose_design_update',
+      'cigcrm_propose_feature_draft_update',
       'cigcrm_propose_supplier_update',
       'cigcrm_propose_radar_x_update',
       'cigcrm_propose_radar_instagram_update',
       'cigcrm_propose_client_create',
       'cigcrm_propose_contact_create',
       'cigcrm_propose_design_create',
+      'cigcrm_propose_feature_draft_create',
       'cigcrm_propose_supplier_create',
     ]);
     const args = {

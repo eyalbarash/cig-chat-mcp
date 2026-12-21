@@ -74,6 +74,41 @@ export const leadFields = {
   preferred_channel: z.enum(['whatsapp', 'phone', 'email']).nullable().optional(),
   preferred_hours: text.optional(),
 };
+const draftName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(160)
+  .regex(/^[^<>\u0000-\u001f]+$/u);
+export const featureFields = {
+  name_he: draftName.optional(),
+  name_en: draftName.nullable().optional(),
+  description_he: z
+    .string()
+    .trim()
+    .min(1)
+    .max(700)
+    .regex(/^[^<>]+$/u)
+    .nullable()
+    .optional(),
+  category: z
+    .enum(['basic', 'channel', 'integration', 'automation', 'analytics', 'support', 'platform'])
+    .optional(),
+  sort_order: z.number().int().min(0).max(99999).optional(),
+  icon: z
+    .string()
+    .regex(/^ti-[a-z0-9-]{1,60}$/)
+    .nullable()
+    .optional(),
+};
+export const featureCreate = {
+  ...featureFields,
+  key: z
+    .string()
+    .trim()
+    .regex(/^[a-z][a-z0-9_.-]{1,79}$/),
+  name_he: draftName,
+};
 export const supplierFields = {
   description: text.optional(),
   first_name: text.optional(),
