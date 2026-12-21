@@ -1,0 +1,111 @@
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { afterEach, describe, it, expect } from 'vitest';
+import { buildOwnerServer } from '../src/owner.js';
+const close: (() => Promise<unknown>)[] = [];
+afterEach(async () => {
+  for (const fn of close.splice(0).reverse()) await fn();
+});
+async function connect(enabled = false, flag = '--crm-owner') {
+  const requests: { method: string; path: string; body: unknown }[] = [];
+  const server = createServer(async (req, res) => {
+    let text = '';
+    for await (const chunk of req) text += String(chunk);
+    requests.push({
+      method: req.method ?? '',
+      path: req.url ?? '',
+      body: text ? JSON.parse(text) : null,
+    });
+    res.setHeader('content-type', 'application/json');
+    res.end(
+      JSON.stringify({
+        request_id: '30000000-0000-4000-8000-000000000003',
+        state: 'pending',
+        approval_path: '/mcp-owner/approvals/30000000-0000-4000-8000-000000000003',
+      }),
+    );
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  close.push(() => new Promise<void>((r) => server.close(() => r())));
+  const port = (server.address() as { port: number }).port;
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: ['dist/cli.js', flag],
+    env: {
+      PATH: process.env.PATH ?? '',
+      CIGCRM_API_TOKEN: 'fixture-owner',
+      CIGCRM_BASE_URL: 'http://127.0.0.1:' + port,
+      CIGCRM_SCOPES:
+        flag === '--crm-company' ? 'mcp-company:read' : 'mcp-owner:read,mcp-owner:propose',
+      ...(enabled ? { CIGCRM_WRITES_ENABLED: 'true' } : {}),
+    },
+    stderr: 'pipe',
+  });
+  transport.stderr?.on('data', () => {});
+  const client = new Client({ name: 'owner-fixture', version: '1' });
+  await client.connect(transport);
+  close.push(() => client.close());
+  return { client, requests };
+}
+describe('owner profile through built CLI stdio', () => {
+  it('does not expose proposals by default', async () => {
+    const c = await connect();
+    expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
+      'cigcrm_client_update_status',
+      'cigcrm_get_owner_client',
+    ]);
+  });
+  it('only exposes propose/status after explicit opt-in; no tool can approve or execute', async () => {
+    const c = await connect(true);
+    const names = (await c.client.listTools()).tools.map((t) => t.name);
+    expect(names).toEqual([
+      'cigcrm_client_update_status',
+      'cigcrm_get_owner_client',
+      'cigcrm_propose_client_update',
+    ]);
+    const args = {
+      request_key: '10000000-0000-4000-8000-000000000001',
+      client_id: '20000000-0000-4000-8000-000000000002',
+      changes: { name: 'Synthetic owner update' },
+    };
+    expect(
+      (await c.client.callTool({ name: 'cigcrm_propose_client_update', arguments: args })).isError,
+    ).toBe(false);
+    expect(c.requests).toEqual([
+      { method: 'POST', path: '/api/ext/mcp-owner/company-updates', body: args },
+    ]);
+    expect(
+      (
+        await c.client.callTool({
+          name: 'cigcrm_propose_client_update',
+          arguments: { ...args, approved: true },
+        })
+      ).isError,
+    ).toBe(true);
+    for (const name of ['cigcrm_approve', 'cigcrm_execute', 'cigcrm_delete_client'])
+      expect((await c.client.callTool({ name, arguments: {} })).isError).toBe(true);
+    expect(c.requests).toHaveLength(1);
+  });
+  it('company profile remains isolated even if the owner opt-in flag is present', async () => {
+    const c = await connect(true, '--crm-company');
+    expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
+      'cigcrm_search_leads',
+      'cigcrm_get_lead',
+    ]);
+    expect(
+      (await c.client.callTool({ name: 'cigcrm_propose_client_update', arguments: {} })).isError,
+    ).toBe(true);
+    expect(c.requests).toHaveLength(0);
+  });
+  it('rejects legacy/global scopes and arbitrary origins', () => {
+    expect(() =>
+      buildOwnerServer({ CIGCRM_API_TOKEN: 'fixture', CIGCRM_SCOPES: 'read,write' }),
+    ).toThrow('dedicated owner');
+    expect(() =>
+      buildOwnerServer({ CIGCRM_API_TOKEN: 'fixture', CIGCRM_BASE_URL: 'https://example.invalid' }),
+    ).toThrow('origin');
+  });
+});

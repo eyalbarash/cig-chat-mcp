@@ -29,6 +29,7 @@ const HELP = `cigchat-mcp ${SERVER_VERSION} — MCP server for the cig.chat API
 Usage:
   cigchat-mcp                 Start the server on stdio (what MCP clients run).
   cigchat-mcp --crm           Start internal admin read-only CRM tools (docs/CRM.md).
+  cigchat-mcp --crm-owner     Personal owner proposals (off by default; docs/OWNER-WRITES.md).
   cigchat-mcp --crm-company   Start server-bound company lead reads (docs/CRM.md).
   cigchat-mcp --check         Verify CIGCHAT_API_TOKEN against the API and exit.
   cigchat-mcp --list-tools    Print the tools this configuration exposes and exit.
@@ -82,11 +83,16 @@ async function check(): Promise<number> {
 export async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
   ignoreBrokenPipe();
 
-  if (argv.includes('--crm') || argv.includes('--crm-company')) {
+  if (argv.includes('--crm') || argv.includes('--crm-company') || argv.includes('--crm-owner')) {
     if (argv.length !== 1)
       throw new Error(
         'Use one CRM profile flag alone; setup and scopes are documented in docs/CRM.md.',
       );
+    if (argv.includes('--crm-owner')) {
+      const { buildOwnerServer } = await import('./owner.js');
+      await buildOwnerServer().connect(new StdioServerTransport());
+      return;
+    }
     const { buildCrmServer } = await import('./crm.js');
     await buildCrmServer(
       process.env,

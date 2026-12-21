@@ -209,3 +209,5 @@ MIT © Dialogue Online Services LTD
 For company-bound lead reads, use `--crm-company` with the companion CRM server change. For broader internal admin reads, use `--crm`. See [CRM setup, coverage and limits](docs/CRM.md). This profile uses separate credentials and never enables bot or messaging tools.
 
 Local host compatibility and the explicit two-company coverage matrix: [CLIENT-COMPATIBILITY.md](docs/CLIENT-COMPATIBILITY.md).
+
+Personal admin write proposals (default off, first slice): [OWNER-WRITES.md](docs/OWNER-WRITES.md).
