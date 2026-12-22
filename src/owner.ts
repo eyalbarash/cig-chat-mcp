@@ -317,6 +317,13 @@ export function buildOwnerServer(env: NodeJS.ProcessEnv = process.env): McpServe
       (a) => request('POST', 'query', a),
     );
     tool(
+      'cigcrm_owner_record_history',
+      'Last 25 successful MCP requests approved by this owner for a target UUID across resources. Metadata only, not a full CRM audit. Check truncated.',
+      z.object({ record_id: z.string().uuid() }).strict(),
+      true,
+      (a) => request('GET', 'records/history/' + String(a.record_id)),
+    );
+    tool(
       'cigcrm_preview_lead_restore',
       'Preview restoring a lead archived by this owner through MCP. No reminder or notification is restarted. Supply all fields except id as expected.',
       z.object({ lead_id: z.string().uuid() }).strict(),

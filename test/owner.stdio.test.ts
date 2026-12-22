@@ -51,6 +51,17 @@ async function connect(enabled = false, flag = '--crm-owner') {
   return { client, requests };
 }
 describe('owner profile through built CLI stdio', () => {
+  it('reads history only for UUIDs', async () => {
+    const c = await connect();
+    const call = (record_id: string) =>
+      c.client.callTool({ name: 'cigcrm_owner_record_history', arguments: { record_id } });
+    expect((await call('../private')).isError).toBe(true);
+    const id = '30000000-0000-4000-8000-000000000003';
+    expect((await call(id)).isError).toBe(false);
+    expect(c.requests).toEqual([
+      { method: 'GET', path: '/api/ext/mcp-owner/records/history/' + id, body: null },
+    ]);
+  });
   it('exposes bounded catalog/query reads without enabling writes', async () => {
     const c = await connect();
     expect(
@@ -88,6 +99,7 @@ describe('owner profile through built CLI stdio', () => {
     expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
       'cigcrm_owner_query_catalog',
       'cigcrm_query_owner_records',
+      'cigcrm_owner_record_history',
       'cigcrm_preview_lead_restore',
       'cigcrm_preview_created_delete',
       'cigcrm_preview_lead_delete',
@@ -107,6 +119,7 @@ describe('owner profile through built CLI stdio', () => {
     expect(names).toEqual([
       'cigcrm_owner_query_catalog',
       'cigcrm_query_owner_records',
+      'cigcrm_owner_record_history',
       'cigcrm_preview_lead_restore',
       'cigcrm_preview_created_delete',
       'cigcrm_preview_lead_delete',

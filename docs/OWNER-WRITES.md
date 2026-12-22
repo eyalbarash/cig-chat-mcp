@@ -2,7 +2,11 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, deployment or Actions was performed. Source branches are synchronized through the authorized Forgejo origin only.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes thirteen reads; explicit proposal opt-in exposes 34 tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes fourteen reads; explicit proposal opt-in exposes 35 tools in total.
+
+## Version 0.7.0 - request history
+
+`cigcrm_owner_record_history` takes a target UUID in `record_id`. Returns the latest 25 successful requests for this principal approved by the current owner, across resources. Check `truncated`. No field values or approval payloads. This is not a complete CRM audit.
 
 ## Version 0.6.0 - bounded record queries
 
