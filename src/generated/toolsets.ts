@@ -49,7 +49,7 @@ export const TOOLSET_META: { id: string; label: string; labelHe: string; descrip
     "id": "team",
     "label": "Team",
     "labelHe": "צוות",
-    "description": "Ticket lists, team labels and agent groups."
+    "description": "Ticket lists, team labels, agent groups, bookings and booking services."
   },
   {
     "id": "ai",

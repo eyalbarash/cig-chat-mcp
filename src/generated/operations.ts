@@ -301,13 +301,13 @@ export const OPERATIONS: OperationSpec[] = [
                 "name": "BODY_{{1}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "BODY_{{2}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "HEADER_{{1}}",
@@ -406,13 +406,13 @@ export const OPERATIONS: OperationSpec[] = [
                 "name": "BODY_{{1}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "BODY_{{2}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "HEADER_{{1}}",
@@ -599,13 +599,13 @@ export const OPERATIONS: OperationSpec[] = [
                 "name": "BODY_{{1}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "BODY_{{2}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "textand user field {{f123v456}}"
               },
               {
                 "name": "HEADER_IMAGE",
@@ -715,13 +715,13 @@ export const OPERATIONS: OperationSpec[] = [
                 "name": "BODY_{{1}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "BODY_{{2}}",
                 "in": "body",
                 "type": "string",
-                "example": "text"
+                "example": "text and user field {{f123v456}}"
               },
               {
                 "name": "HEADER_IMAGE",
@@ -1103,13 +1103,20 @@ export const OPERATIONS: OperationSpec[] = [
         "name": "action",
         "in": "query",
         "type": "string",
-        "description": "available action: open, close, assign, reply, note, pending, spam, invalid, add_collaborator, remove_collaborator, subscribe_to_bot, unsubscribe_from_bot, opt_in_sms, opt_out_sms, opt_in_email, opt_out_email"
+        "description": "available actions: open, close, assign, reply, note, pending, spam, invalid, add_collaborator, remove_collaborator, subscribe_to_bot, unsubscribe_from_bot, opt_in_sms, opt_out_sms, opt_in_email, opt_out_email, add_tag, remove_tag, add_label, remove_label. Allow to use multiple actions with Comma-separated actions, e.g. add_tag,remove_tag"
       },
       {
         "name": "source_type",
         "in": "query",
         "type": "string",
-        "description": "available source type: agent, bot, bot_user, api, webhook"
+        "description": "available source type: agent, bot, bot_user, api, webhook",
+        "enum": [
+          "agent",
+          "bot",
+          "bot_user",
+          "api",
+          "webhook"
+        ]
       },
       {
         "name": "start_time",
@@ -1122,6 +1129,12 @@ export const OPERATIONS: OperationSpec[] = [
         "in": "query",
         "type": "integer",
         "description": "unix timestamp between 6 months ago and now, e.g. 1786123679."
+      },
+      {
+        "name": "start_id",
+        "in": "query",
+        "type": "integer",
+        "description": "starting from id"
       },
       {
         "name": "limit",
@@ -1144,7 +1157,28 @@ export const OPERATIONS: OperationSpec[] = [
         "name": "range",
         "in": "query",
         "type": "string",
-        "description": "Available ranges: yesterday (default), last_7_days , last_week , last_30_days , last_month , last_3_months"
+        "description": "Select custom to specify start_date and end_date. Preset ranges cannot be combined with dates.",
+        "enum": [
+          "yesterday",
+          "last_7_days",
+          "last_week",
+          "last_30_days",
+          "last_month",
+          "last_3_months",
+          "custom"
+        ]
+      },
+      {
+        "name": "start_date",
+        "in": "query",
+        "type": "string",
+        "description": "Inclusive first summary date (YYYY-MM-DD). Required with range=custom and end_date."
+      },
+      {
+        "name": "end_date",
+        "in": "query",
+        "type": "string",
+        "description": "Inclusive last summary date (YYYY-MM-DD). Required with range=custom and start_date; must not precede start_date."
       },
       {
         "name": "flow_ns",
@@ -1304,6 +1338,56 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "flowAiAgents"
+  },
+  {
+    "name": "cigchat_flow_ai_function_info",
+    "description": "Scope required: read_sub_flows. Locked function details are hidden. [POST /flow/ai-function-info]",
+    "toolset": "ai",
+    "tier": "read",
+    "method": "POST",
+    "path": "/flow/ai-function-info",
+    "params": [
+      {
+        "name": "ai_function_ns",
+        "in": "body",
+        "type": "string",
+        "required": true,
+        "example": "f123af456"
+      }
+    ],
+    "operationId": "flowViewAiFunctionInfo",
+    "readOnly": true
+  },
+  {
+    "name": "cigchat_flow_ai_functions",
+    "description": "Scope required: read_sub_flows. Lists AI Functions in the current flow. [GET /flow/ai-functions]",
+    "toolset": "ai",
+    "tier": "read",
+    "method": "GET",
+    "path": "/flow/ai-functions",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "type": "string"
+      },
+      {
+        "name": "ai_function_ns",
+        "in": "query",
+        "type": "string"
+      }
+    ],
+    "operationId": "flowAiFunctions"
   },
   {
     "name": "cigchat_flow_ai_mcp_server_list_tools",
@@ -1516,6 +1600,81 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "flowConversationsData"
+  },
+  {
+    "name": "cigchat_flow_create_ai_agent",
+    "description": "Scope required: Manage Flow. AI Functions are identified by ai_function_ns. [POST /flow/create-ai-agent]",
+    "toolset": "ai",
+    "tier": "write",
+    "method": "POST",
+    "path": "/flow/create-ai-agent",
+    "params": [
+      {
+        "name": "ai_function_list",
+        "in": "body",
+        "type": "array",
+        "items": {
+          "name": "ai_function_list_item",
+          "in": "body",
+          "type": "string"
+        }
+      },
+      {
+        "name": "ai_model",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "ai_provider",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "information",
+        "in": "body",
+        "type": "string",
+        "description": "Product & Service Information"
+      },
+      {
+        "name": "limitations",
+        "in": "body",
+        "type": "string",
+        "description": "Constraints"
+      },
+      {
+        "name": "max_tokens",
+        "in": "body",
+        "type": "integer"
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "roles",
+        "in": "body",
+        "type": "string",
+        "description": "Persona & Role"
+      },
+      {
+        "name": "skills",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "wrap_system_prompt",
+        "in": "body",
+        "type": "boolean"
+      }
+    ],
+    "operationId": "flowCreateAiAgent"
   },
   {
     "name": "cigchat_flow_create_ai_mcp_server",
@@ -2088,6 +2247,16 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "flowErrorLogData"
   },
   {
+    "name": "cigchat_flow_get_default_reply",
+    "description": "Get keywords Default Reply settings [GET /flow/get-default-reply] Requires the \"Manage Flow\" scope on the token.",
+    "toolset": "flow",
+    "tier": "read",
+    "method": "GET",
+    "path": "/flow/get-default-reply",
+    "params": [],
+    "operationId": "flowGetDefaultReply"
+  },
+  {
     "name": "cigchat_flow_inbound_webhooks",
     "description": "Get list of inbound webhooks by flow [GET /flow/inbound-webhooks] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "flow",
@@ -2233,6 +2402,32 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "flowUpdateBotFieldsByName"
   },
   {
+    "name": "cigchat_flow_set_default_reply",
+    "description": "Set keywords Default Reply, status available values: active , inactive . Use sub_flow_ns to goto sub flow, use main for main flow, use empty string to remove sub flow [POST /flow/set-default-reply] Requires the \"Manage Flow\" scope on the token.",
+    "toolset": "flow",
+    "tier": "write",
+    "method": "POST",
+    "path": "/flow/set-default-reply",
+    "params": [
+      {
+        "name": "status",
+        "in": "body",
+        "type": "string",
+        "required": true,
+        "description": "active or inactive",
+        "example": "active"
+      },
+      {
+        "name": "sub_flow_ns",
+        "in": "body",
+        "type": "string",
+        "example": "main",
+        "nsKind": "flow"
+      }
+    ],
+    "operationId": "flowSetDefaultReply"
+  },
+  {
     "name": "cigchat_flow_set_default_start_flow",
     "description": "Set default bot start flow, use main to reset the start flow to main flow [POST /flow/set-default-start-flow] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "flow",
@@ -2280,7 +2475,7 @@ export const OPERATIONS: OperationSpec[] = [
   },
   {
     "name": "cigchat_flow_settings_set_audio_transcription",
-    "description": "Set audio transcription, available values: none,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-2.5-flash,gemini-3-flash-preview [POST /flow/settings/set-audio-transcription] Requires the \"Manage Flow\" scope on the token.",
+    "description": "Set audio transcription, available values: none,gpt-transcribe,whisper-1,gpt-4o-transcribe,gpt-4o-mini-transcribe,whisper-large-v3-turbo,gemini-3.5-flash-lite,gemini-3-flash-preview,ainvented [POST /flow/settings/set-audio-transcription] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "flow",
     "tier": "write",
     "method": "POST",
@@ -2307,7 +2502,7 @@ export const OPERATIONS: OperationSpec[] = [
         "name": "ai_model",
         "in": "body",
         "type": "string",
-        "example": "gpt-4o-mini"
+        "example": "gpt-6-luna"
       },
       {
         "name": "ai_provider",
@@ -2340,7 +2535,28 @@ export const OPERATIONS: OperationSpec[] = [
         "name": "range",
         "in": "query",
         "type": "string",
-        "description": "Available ranges: yesterday (default), last_7_days , last_week , last_30_days , last_month , last_3_months"
+        "description": "Select custom to specify start_date and end_date. Preset ranges cannot be combined with dates.",
+        "enum": [
+          "yesterday",
+          "last_7_days",
+          "last_week",
+          "last_30_days",
+          "last_month",
+          "last_3_months",
+          "custom"
+        ]
+      },
+      {
+        "name": "start_date",
+        "in": "query",
+        "type": "string",
+        "description": "Inclusive first summary date (YYYY-MM-DD). Required with range=custom and end_date."
+      },
+      {
+        "name": "end_date",
+        "in": "query",
+        "type": "string",
+        "description": "Inclusive last summary date (YYYY-MM-DD). Required with range=custom and start_date; must not precede start_date."
       },
       {
         "name": "flow_ns",
@@ -2376,6 +2592,88 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "FlowTemplatesInstalls"
   },
   {
+    "name": "cigchat_flow_update_ai_agent",
+    "description": "Scope required: Manage Flow. Supplied fields are updated; ai_function_list replaces the existing list. Locked agents cannot be updated. [PUT /flow/update-ai-agent]",
+    "toolset": "ai",
+    "tier": "write",
+    "method": "PUT",
+    "path": "/flow/update-ai-agent",
+    "params": [
+      {
+        "name": "ai_agent_ns",
+        "in": "body",
+        "type": "string",
+        "required": true,
+        "example": "f123ag456",
+        "nsKind": "ai_agent"
+      },
+      {
+        "name": "ai_function_list",
+        "in": "body",
+        "type": "array",
+        "items": {
+          "name": "ai_function_list_item",
+          "in": "body",
+          "type": "string"
+        }
+      },
+      {
+        "name": "ai_model",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "ai_provider",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "information",
+        "in": "body",
+        "type": "string",
+        "description": "Product & Service Information"
+      },
+      {
+        "name": "limitations",
+        "in": "body",
+        "type": "string",
+        "description": "Constraints"
+      },
+      {
+        "name": "max_tokens",
+        "in": "body",
+        "type": "integer"
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "roles",
+        "in": "body",
+        "type": "string",
+        "description": "Persona & Role"
+      },
+      {
+        "name": "skills",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "wrap_system_prompt",
+        "in": "body",
+        "type": "boolean"
+      }
+    ],
+    "operationId": "flowUpdateAiAgent"
+  },
+  {
     "name": "cigchat_flow_update_ai_agent_provider",
     "description": "update Ai Agent provider and model, available ai_provider: openai, openai-responses, deepseek, xai, xai-responses, claude, gemini, groq, ainvented [POST /flow/update-ai-agent-provider] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "ai",
@@ -2395,7 +2693,7 @@ export const OPERATIONS: OperationSpec[] = [
         "name": "ai_model",
         "in": "body",
         "type": "string",
-        "example": "gpt-4o-mini"
+        "example": "gpt-6-luna"
       },
       {
         "name": "ai_provider",
@@ -2422,6 +2720,34 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "flowUpdateAiAgentProvider"
+  },
+  {
+    "name": "cigchat_flow_update_ai_function",
+    "description": "Scope required: write_sub_flows. Only supplied description and function_prompt fields are updated. Locked functions cannot be updated. [PUT /flow/update-ai-function]",
+    "toolset": "ai",
+    "tier": "write",
+    "method": "PUT",
+    "path": "/flow/update-ai-function",
+    "params": [
+      {
+        "name": "ai_function_ns",
+        "in": "body",
+        "type": "string",
+        "required": true,
+        "example": "f123af456"
+      },
+      {
+        "name": "description",
+        "in": "body",
+        "type": "string"
+      },
+      {
+        "name": "function_prompt",
+        "in": "body",
+        "type": "string"
+      }
+    ],
+    "operationId": "flowUpdateAiFunction"
   },
   {
     "name": "cigchat_flow_update_ai_mcp_server",
@@ -2518,7 +2844,7 @@ export const OPERATIONS: OperationSpec[] = [
         "name": "ai_model",
         "in": "body",
         "type": "string",
-        "example": "gpt-4o-mini"
+        "example": "gpt-6-luna"
       },
       {
         "name": "ai_provider",
@@ -2678,6 +3004,16 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "flowUserFields"
   },
   {
+    "name": "cigchat_flow_whatsapp_cloud_health_status",
+    "description": "Returns the health status for the WhatsApp Cloud number linked to the current flow. [GET /flow/whatsapp-cloud/health-status]",
+    "toolset": "flow",
+    "tier": "read",
+    "method": "GET",
+    "path": "/flow/whatsapp-cloud/health-status",
+    "params": [],
+    "operationId": "flowWhatsappCloudHealthStatus"
+  },
+  {
     "name": "cigchat_get_ai_mcp_server",
     "description": "Get an MCP server from the current flow [GET /flow/ai-mcp-servers/{id}] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "ai",
@@ -2693,6 +3029,23 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "flowAiMcpServer"
+  },
+  {
+    "name": "cigchat_get_broadcast",
+    "description": "Get one broadcast in the current flow, including the same counts and message statistics as the broadcast list. [GET /subscriber/broadcast] Requires the \"Send Message\" scope on the token.",
+    "toolset": "messaging",
+    "tier": "read",
+    "method": "GET",
+    "path": "/subscriber/broadcast",
+    "params": [
+      {
+        "name": "broadcast_ns",
+        "in": "query",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "operationId": "flowBotUserGetBroadcast"
   },
   {
     "name": "cigchat_get_closing_note",
@@ -2955,8 +3308,67 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "flowAiMcpServers"
   },
   {
+    "name": "cigchat_list_broadcast_recipients",
+    "description": "Scopes required: (Send Message, Read Subscriber Data) List the available recipient records in the current flow. Times use workspace time; recipient records are subject to the 30-day cleanup. A missing subscriber has a null name and phone. Filters match exactly and may be combined. [GET /subscriber/broadcast/recipients]",
+    "toolset": "messaging",
+    "tier": "read",
+    "method": "GET",
+    "path": "/subscriber/broadcast/recipients",
+    "params": [
+      {
+        "name": "broadcast_ns",
+        "in": "query",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "user_ns",
+        "in": "query",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "type": "string",
+        "description": "Use __empty__ for a blank status.",
+        "enum": [
+          "__empty__",
+          "processing",
+          "success",
+          "cancelled",
+          "failed"
+        ]
+      },
+      {
+        "name": "message_status",
+        "in": "query",
+        "type": "integer",
+        "description": "0 none, 1 sent, 2 delivered, 3 read, 4 replied, 9 failed.",
+        "enum": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "9"
+        ]
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "type": "integer"
+      }
+    ],
+    "operationId": "flowBotUserBroadcastRecipients"
+  },
+  {
     "name": "cigchat_list_broadcasts",
-    "description": "Get broadcasts in the current flow. Filter by the stored broadcast status when required. [GET /subscriber/broadcasts] Requires the \"Send Message\" scope on the token.",
+    "description": "Get broadcasts in the current flow. Filter by the stored broadcast status when required. message_stats counts recipients by message status: receivers, sent, delivered, read, replied, failed (rejected by the channel) and opted_out; it is null for a broadcast without delivery data. sent_count and failed_count are the broadcast status: recipients processed and recipients not sent. [GET /subscriber/broadcasts] Requires the \"Send Message\" scope on the token.",
     "toolset": "messaging",
     "tier": "read",
     "method": "GET",
@@ -6795,6 +7207,49 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "flowBotUserClearUserFieldsByName"
   },
   {
+    "name": "cigchat_subscriber_closing_notes",
+    "description": "Get subscriber closing-note assignments for the current flow. [GET /subscriber/closing_notes] Requires the \"Manage Flow\" scope on the token.",
+    "toolset": "subscribers",
+    "tier": "read",
+    "method": "GET",
+    "path": "/subscriber/closing_notes",
+    "params": [
+      {
+        "name": "user_ns",
+        "in": "query",
+        "type": "string"
+      },
+      {
+        "name": "note_ns",
+        "in": "query",
+        "type": "string"
+      },
+      {
+        "name": "start_time",
+        "in": "query",
+        "type": "integer",
+        "description": "Unix timestamp, up to six months ago"
+      },
+      {
+        "name": "end_time",
+        "in": "query",
+        "type": "integer",
+        "description": "Unix timestamp"
+      },
+      {
+        "name": "start_id",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer"
+      }
+    ],
+    "operationId": "flowSubscriberClosingNotes"
+  },
+  {
     "name": "cigchat_subscriber_create",
     "description": "Create new subscriber, phone or email is required [POST /subscriber/create] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "subscribers",
@@ -6992,6 +7447,37 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "flowBotUserEmptyCart"
+  },
+  {
+    "name": "cigchat_subscriber_labels",
+    "description": "Get subscriber label assignments for the current flow. [GET /subscriber/labels] Requires the \"Manage Flow\" scope on the token.",
+    "toolset": "subscribers",
+    "tier": "read",
+    "method": "GET",
+    "path": "/subscriber/labels",
+    "params": [
+      {
+        "name": "user_ns",
+        "in": "query",
+        "type": "string"
+      },
+      {
+        "name": "label_id",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "start_id",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer"
+      }
+    ],
+    "operationId": "flowSubscriberLabels"
   },
   {
     "name": "cigchat_subscriber_log_custom_event",
@@ -7498,6 +7984,38 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "flowBotUserSubscribeToBot"
   },
   {
+    "name": "cigchat_subscriber_tags",
+    "description": "Get subscriber tag assignments for the current flow. [GET /subscriber/tags] Requires the \"Manage Flow\" scope on the token.",
+    "toolset": "subscribers",
+    "tier": "read",
+    "method": "GET",
+    "path": "/subscriber/tags",
+    "params": [
+      {
+        "name": "user_ns",
+        "in": "query",
+        "type": "string"
+      },
+      {
+        "name": "tag_ns",
+        "in": "query",
+        "type": "string",
+        "nsKind": "tag"
+      },
+      {
+        "name": "start_id",
+        "in": "query",
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer"
+      }
+    ],
+    "operationId": "flowSubscriberTags"
+  },
+  {
     "name": "cigchat_subscriber_unassign_agent",
     "description": "Unassign agent from chat [POST /subscriber/unassign-agent] Requires the \"Manage Flow\" scope on the token.",
     "toolset": "subscribers",
@@ -7662,6 +8180,186 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "teamAgentGroups"
   },
   {
+    "name": "cigchat_team_booking",
+    "description": "Get a Booking [GET /team/booking/{id}] Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "read",
+    "method": "GET",
+    "path": "/team/booking/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      }
+    ],
+    "operationId": "teamViewBooking"
+  },
+  {
+    "name": "cigchat_team_booking_service",
+    "description": "Get booking service opening hours, settings, reminders and follow-ups [GET /team/booking-service/{id}] Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "read",
+    "method": "GET",
+    "path": "/team/booking-service/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Service Id"
+      }
+    ],
+    "operationId": "teamViewBookingService"
+  },
+  {
+    "name": "cigchat_team_booking_service_available_slots",
+    "description": "Get the start times of a booking service that still have a seat, in UTC. Start times beyond the service's booking window are not returned [GET /team/booking-service/{id}/available-slots] Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "read",
+    "method": "GET",
+    "path": "/team/booking-service/{id}/available-slots",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Service Id"
+      },
+      {
+        "name": "start_time",
+        "in": "query",
+        "type": "integer",
+        "required": true,
+        "description": "Unix timestamp, slots start at or after this time"
+      },
+      {
+        "name": "end_time",
+        "in": "query",
+        "type": "integer",
+        "required": true,
+        "description": "Unix timestamp, slots start before this time"
+      },
+      {
+        "name": "user_ns",
+        "in": "query",
+        "type": "string",
+        "description": "Contact user_ns, a start time the contact already holds is left out on a service with seats and one booking per contact"
+      },
+      {
+        "name": "booking_id",
+        "in": "query",
+        "type": "integer",
+        "description": "Booking Id to reschedule, its own seat is counted as free"
+      }
+    ],
+    "operationId": "teamBookingServiceAvailableSlots"
+  },
+  {
+    "name": "cigchat_team_booking_services",
+    "description": "Get list of Booking Services [GET /team/booking-services] Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "read",
+    "method": "GET",
+    "path": "/team/booking-services",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "description": "Number of items in the response"
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "type": "integer",
+        "description": "Page number, between 1 and 500"
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "type": "string",
+        "description": "Search for booking service name"
+      }
+    ],
+    "operationId": "teamBookingServices"
+  },
+  {
+    "name": "cigchat_team_bookings",
+    "description": "Get list of Bookings, ordered by id [GET /team/bookings] Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "read",
+    "method": "GET",
+    "path": "/team/bookings",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "description": "Number of items in the response, between 1 and 100. Default 10"
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "type": "integer",
+        "description": "Page number"
+      },
+      {
+        "name": "booking_service_id",
+        "in": "query",
+        "type": "integer",
+        "description": "Only bookings of this Booking Service"
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "type": "array",
+        "description": "One or more statuses (repeat the parameter, or use status[]): pending, confirmed, in_progress, cancelled, completed, no_show, inactive",
+        "items": {
+          "name": "status_item",
+          "in": "query",
+          "type": "string"
+        }
+      },
+      {
+        "name": "user_ns",
+        "in": "query",
+        "type": "string",
+        "description": "Only bookings of this contact"
+      },
+      {
+        "name": "flow_ns",
+        "in": "query",
+        "type": "string",
+        "description": "Only bookings of this bot",
+        "nsKind": "flow"
+      },
+      {
+        "name": "date_type",
+        "in": "query",
+        "type": "string",
+        "description": "The time start_time and end_time are applied to: start_time (default), created_at or updated_at"
+      },
+      {
+        "name": "start_time",
+        "in": "query",
+        "type": "integer",
+        "description": "Unix timestamp, bookings at or after this time"
+      },
+      {
+        "name": "end_time",
+        "in": "query",
+        "type": "integer",
+        "description": "Unix timestamp, bookings before this time"
+      }
+    ],
+    "operationId": "teamBookings"
+  },
+  {
     "name": "cigchat_team_bot_users",
     "description": "Get list of bot users by seaching for name, phone, email and so on. [GET /team-bot-users] Requires the \"Manage Team\" scope on the token.",
     "toolset": "workspace",
@@ -7739,6 +8437,60 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "teamBotUsers"
   },
   {
+    "name": "cigchat_team_cancel_booking",
+    "description": "Cancel a Booking [POST /team/cancel-booking/{id}] Delivers a real message to a person. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "send",
+    "method": "POST",
+    "path": "/team/cancel-booking/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      },
+      {
+        "name": "cancellation_reason",
+        "in": "body",
+        "type": "string",
+        "description": "Max 500 characters"
+      },
+      {
+        "name": "notes",
+        "in": "body",
+        "type": "string",
+        "description": "Notes saved with the action, max 1000 characters"
+      }
+    ],
+    "operationId": "teamCancelBooking"
+  },
+  {
+    "name": "cigchat_team_confirm_booking",
+    "description": "Confirm a pending Booking [POST /team/confirm-booking/{id}] Delivers a real message to a person. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "send",
+    "method": "POST",
+    "path": "/team/confirm-booking/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      },
+      {
+        "name": "notes",
+        "in": "body",
+        "type": "string",
+        "description": "Notes saved with the action, max 1000 characters"
+      }
+    ],
+    "operationId": "teamConfirmBooking"
+  },
+  {
     "name": "cigchat_team_create_agent_group",
     "description": "create new agent group [POST /team/create-agent-group] Requires the \"Manage Team\" scope on the token.",
     "toolset": "team",
@@ -7782,6 +8534,65 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "teamCreateAgentGroup"
   },
   {
+    "name": "cigchat_team_create_booking",
+    "description": "Create a Booking. The start time must be one of the service's free times (see available-slots) unless outside_hours is true. Creating fires the same triggers, reminders and Google Calendar write as a booking made in the chat. When status is not sent it follows the service's Requires confirmation: pending when on, confirmed when off [POST /team/create-booking] Delivers a real message to a person. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "send",
+    "method": "POST",
+    "path": "/team/create-booking",
+    "params": [
+      {
+        "name": "booking_service_id",
+        "in": "body",
+        "type": "integer",
+        "description": "Booking Service Id"
+      },
+      {
+        "name": "location",
+        "in": "body",
+        "type": "string",
+        "description": "Max 1000 characters"
+      },
+      {
+        "name": "metadata",
+        "in": "body",
+        "type": "string",
+        "description": "Max 5000 characters, for example the form answers"
+      },
+      {
+        "name": "notes",
+        "in": "body",
+        "type": "string",
+        "description": "Notes saved with the action, max 1000 characters"
+      },
+      {
+        "name": "outside_hours",
+        "in": "body",
+        "type": "boolean",
+        "description": "Skip the service's hours check. A taken time is still refused"
+      },
+      {
+        "name": "start_time",
+        "in": "body",
+        "type": "string",
+        "description": "ISO 8601 start time, send an offset or Z"
+      },
+      {
+        "name": "status",
+        "in": "body",
+        "type": "string",
+        "description": "pending or confirmed"
+      },
+      {
+        "name": "user_ns",
+        "in": "body",
+        "type": "string",
+        "description": "Subscriber user_ns"
+      }
+    ],
+    "operationId": "teamCreateBooking"
+  },
+  {
     "name": "cigchat_team_create_label",
     "description": "create new label [POST /team/create-label] Requires the \"Manage Team\" scope on the token.",
     "toolset": "team",
@@ -7815,6 +8626,24 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "teamDeleteAgentGroup"
+  },
+  {
+    "name": "cigchat_team_delete_booking",
+    "description": "Delete a Booking. A delete fires no event [DELETE /team/delete-booking/{id}] DESTRUCTIVE: irreversible. Call once without `confirm` to get an impact statement first. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "destructive",
+    "method": "DELETE",
+    "path": "/team/delete-booking/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      }
+    ],
+    "operationId": "teamDeleteBooking"
   },
   {
     "name": "cigchat_team_delete_label",
@@ -7923,6 +8752,54 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "teamLabels"
+  },
+  {
+    "name": "cigchat_team_mark_booking_completed",
+    "description": "Mark a Booking as completed [POST /team/mark-booking-completed/{id}] Delivers a real message to a person. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "send",
+    "method": "POST",
+    "path": "/team/mark-booking-completed/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      },
+      {
+        "name": "notes",
+        "in": "body",
+        "type": "string",
+        "description": "Notes saved with the action, max 1000 characters"
+      }
+    ],
+    "operationId": "teamMarkBookingCompleted"
+  },
+  {
+    "name": "cigchat_team_mark_booking_no_show",
+    "description": "Mark a Booking as no show. A completed Booking can still be marked [POST /team/mark-booking-no-show/{id}] Delivers a real message to a person. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "send",
+    "method": "POST",
+    "path": "/team/mark-booking-no-show/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      },
+      {
+        "name": "notes",
+        "in": "body",
+        "type": "string",
+        "description": "Notes saved with the action, max 1000 characters"
+      }
+    ],
+    "operationId": "teamMarkBookingNoShow"
   },
   {
     "name": "cigchat_team_members",
@@ -8209,14 +9086,12 @@ export const OPERATIONS: OperationSpec[] = [
       {
         "name": "title",
         "in": "body",
-        "type": "string",
-        "required": true
+        "type": "string"
       },
       {
         "name": "user_ns",
         "in": "body",
-        "type": "string",
-        "required": true
+        "type": "string"
       }
     ],
     "operationId": "teamCreateTicketListItem"
@@ -8309,6 +9184,90 @@ export const OPERATIONS: OperationSpec[] = [
         "in": "query",
         "type": "string",
         "description": "Search for list items by user_ns"
+      },
+      {
+        "name": "assignee",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by assignee user ID"
+      },
+      {
+        "name": "created_by",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by creator user ID"
+      },
+      {
+        "name": "select1",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by select1 option key"
+      },
+      {
+        "name": "select2",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by select2 option key"
+      },
+      {
+        "name": "select3",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by select3 option key"
+      },
+      {
+        "name": "select4",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by select4 option key"
+      },
+      {
+        "name": "select5",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by select5 option key"
+      },
+      {
+        "name": "decimal1",
+        "in": "query",
+        "type": "number",
+        "description": "Filter tickets by decimal1"
+      },
+      {
+        "name": "decimal2",
+        "in": "query",
+        "type": "number",
+        "description": "Filter tickets by decimal2"
+      },
+      {
+        "name": "number1",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by number1"
+      },
+      {
+        "name": "number2",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by number2"
+      },
+      {
+        "name": "rating1",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by rating1"
+      },
+      {
+        "name": "rating2",
+        "in": "query",
+        "type": "integer",
+        "description": "Filter tickets by rating2"
+      },
+      {
+        "name": "start_id",
+        "in": "query",
+        "type": "integer",
+        "description": "Return tickets with an ID greater than this value"
       }
     ],
     "operationId": "teamTicketListItems"
@@ -8651,6 +9610,66 @@ export const OPERATIONS: OperationSpec[] = [
     "operationId": "teamUpdateAgentGroupUsers"
   },
   {
+    "name": "cigchat_team_update_booking",
+    "description": "Reschedule a Booking with start_time (status, reschedule_reason and notes go with the reschedule), and or change its location and metadata. Notes without a start_time are rejected. Changing metadata or location fires no event [PUT /team/update-booking/{id}] Delivers a real message to a person. Requires the \"Manage Team\" scope on the token.",
+    "toolset": "team",
+    "tier": "send",
+    "method": "PUT",
+    "path": "/team/update-booking/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "integer",
+        "required": true,
+        "description": "Booking Id"
+      },
+      {
+        "name": "location",
+        "in": "body",
+        "type": "string",
+        "description": "Max 1000 characters"
+      },
+      {
+        "name": "metadata",
+        "in": "body",
+        "type": "string",
+        "description": "Max 5000 characters. The booking page saves metadata as JSON; its email and phone keys feed the Google Calendar invite, the booking report and the triggers, so keep them when you send new metadata"
+      },
+      {
+        "name": "notes",
+        "in": "body",
+        "type": "string",
+        "description": "Notes saved with the action, max 1000 characters"
+      },
+      {
+        "name": "outside_hours",
+        "in": "body",
+        "type": "boolean",
+        "description": "Skip the service's hours check. A taken time is still refused"
+      },
+      {
+        "name": "reschedule_reason",
+        "in": "body",
+        "type": "string",
+        "description": "Max 500 characters"
+      },
+      {
+        "name": "start_time",
+        "in": "body",
+        "type": "string",
+        "description": "ISO 8601 start time, send an offset or Z"
+      },
+      {
+        "name": "status",
+        "in": "body",
+        "type": "string",
+        "description": "pending or confirmed. Default follows the service's Requires confirmation"
+      }
+    ],
+    "operationId": "teamUpdateBooking"
+  },
+  {
     "name": "cigchat_template_generate_one_time_link",
     "description": "Generate template one time install link [POST /template/{templateNs}/generate-one-time-link] Requires the \"Manage Team\" scope on the token.",
     "toolset": "templates",
@@ -8726,6 +9745,29 @@ export const OPERATIONS: OperationSpec[] = [
       }
     ],
     "operationId": "UpdateTag"
+  },
+  {
+    "name": "cigchat_update_team_info",
+    "description": "Update either or both workspace fields. Set image to null to restore the default avatar. [PUT /team-info] Requires the \"Manage Team\" scope on the token.",
+    "toolset": "workspace",
+    "tier": "write",
+    "method": "PUT",
+    "path": "/team-info",
+    "params": [
+      {
+        "name": "image",
+        "in": "body",
+        "type": "string",
+        "example": "https://example.com/image.png"
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string",
+        "example": "Workspace name"
+      }
+    ],
+    "operationId": "workspaceInfoUpdate"
   },
   {
     "name": "cigchat_user_change_password",

@@ -110,7 +110,7 @@ describe('toolset and tier filtering', () => {
 
 describe('generated operation table', () => {
   it('covers the whole documented API surface', () => {
-    expect(OPERATIONS.length).toBe(258);
+    expect(OPERATIONS.length).toBe(284);
   });
 
   it('gates broadcast cancel and delete behind the confirmation step', () => {
@@ -144,9 +144,23 @@ describe('generated operation table', () => {
     }
   });
 
+  it('treats booking changes that fire triggers and reminders as sends', () => {
+    for (const id of [
+      'teamCreateBooking',
+      'teamUpdateBooking',
+      'teamConfirmBooking',
+      'teamCancelBooking',
+      'teamMarkBookingCompleted',
+      'teamMarkBookingNoShow',
+    ]) {
+      expect(OPERATIONS.find((o) => o.operationId === id)?.tier).toBe('send');
+    }
+    expect(OPERATIONS.find((o) => o.operationId === 'teamDeleteBooking')?.tier).toBe('destructive');
+  });
+
   it('classifies the read-only POSTs as reads', () => {
     const readOnlyPosts = OPERATIONS.filter((o) => o.readOnly);
-    expect(readOnlyPosts.length).toBe(6);
+    expect(readOnlyPosts.length).toBe(7);
     for (const o of readOnlyPosts) expect(o.tier).toBe('read');
   });
 

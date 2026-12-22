@@ -15,6 +15,7 @@ import { LOOKUPS } from './resolve.js';
 import type { ToolContext } from './tools.js';
 
 export const SERVER_NAME = 'cigchat';
+// All profiles resolve the version from package.json through the shared helper.
 export const SERVER_VERSION = VERSION;
 
 export type BuiltServer = {

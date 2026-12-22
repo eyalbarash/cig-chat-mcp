@@ -54,7 +54,7 @@ export const TOOLSETS: { id: string; label: string; labelHe: string; description
     id: 'team',
     label: 'Team',
     labelHe: 'צוות',
-    description: 'Ticket lists, team labels and agent groups.',
+    description: 'Ticket lists, team labels, agent groups, bookings and booking services.',
   },
   {
     id: 'ai',
@@ -91,6 +91,8 @@ export const TOOLSETS: { id: string; label: string; labelHe: string; description
 /** OpenAPI tag → toolset id. */
 export const TAG_TO_TOOLSET: Record<string, string> = {
   'Agent Group': 'team',
+  Booking: 'team',
+  'Booking Service': 'team',
   Broadcast: 'messaging',
   Ecommerce: 'shop',
   'Facebook Utility Message Template': 'whatsapp',
@@ -127,6 +129,7 @@ export const READ_ONLY_OPERATIONS = new Set([
   'flowBotUserChatMessagesByMids',
   'flowViewAiAgentInfo',
   'flowViewAiTaskInfo',
+  'flowViewAiFunctionInfo',
   // Connects to a saved MCP server and relays its tool list; nothing is stored.
   'flowAiMcpServerListTools',
 ]);
@@ -152,6 +155,14 @@ export const TIER_OVERRIDES: Record<string, Tier> = {
   flowBotUserLogCustomEvent: 'send',
   flowBotUserCartPaid: 'send',
   flowBotUserUpdateOrderStatus: 'send',
+  // Bookings (added upstream 10/2026): creating, rescheduling and status changes fire the
+  // booking triggers, reminders and Google Calendar write, which can message the subscriber.
+  teamCreateBooking: 'send',
+  teamUpdateBooking: 'send',
+  teamConfirmBooking: 'send',
+  teamCancelBooking: 'send',
+  teamMarkBookingCompleted: 'send',
+  teamMarkBookingNoShow: 'send',
 
   // Fan-out: one call, many recipients, no undo.
   flowBotUserBroadcast: 'broadcast',
@@ -263,6 +274,12 @@ export const NAME_OVERRIDES: Record<string, string> = {
   flowBotUserBroadcasts: 'cigchat_list_broadcasts',
   flowBotUserCancelBroadcast: 'cigchat_cancel_broadcast',
   flowBotUserDeleteBroadcast: 'cigchat_delete_broadcast',
+  flowBotUserGetBroadcast: 'cigchat_get_broadcast',
+  flowBotUserBroadcastRecipients: 'cigchat_list_broadcast_recipients',
+
+  // GET and PUT /team-info share one path; keep the published read name stable.
+  workspaceInfo: 'cigchat_team_info',
+  workspaceInfoUpdate: 'cigchat_update_team_info',
 
   // Ticket comments: GET and POST share one path.
   teamTicketListItemComments: 'cigchat_team_ticket_item_comments',
