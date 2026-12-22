@@ -4,6 +4,7 @@
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { VERSION } from './version.js';
 import type { Config } from './config.js';
 import { loadConfig } from './config.js';
 import { CigChatClient } from './client.js';
@@ -14,7 +15,7 @@ import { LOOKUPS } from './resolve.js';
 import type { ToolContext } from './tools.js';
 
 export const SERVER_NAME = 'cigchat';
-export const SERVER_VERSION = '0.1.1';
+export const SERVER_VERSION = VERSION;
 
 export type BuiltServer = {
   server: McpServer;

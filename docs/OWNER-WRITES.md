@@ -2,7 +2,7 @@
 
 For Eyal personally across the internal CRM; the company/customer profile remains separate. This is not full CRUD. No real key, live configuration, production request/write, push, deployment or Actions was performed.
 
-Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes ten reads; explicit proposal opt-in exposes 30 tools in total.
+Use the built binary with `--crm-owner`. It never registers send, approval/execute, unrestricted business record deletion, workspace mutations, generic SQL/HTTP/shell or company-profile tools. Default configuration exposes eleven reads; explicit proposal opt-in exposes 32 tools in total.
 
 | Tool                            | Behavior                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
@@ -86,6 +86,10 @@ Personal sections take effect on the next record load. Unmentioned fields remain
 Call `cigcrm_preview_lead_delete` with lead_id. Use the returned snapshot without id as expected in `cigcrm_propose_lead_delete`, together with lead_id and a UUID request_key. Authorization, expiry, exact row version and eligibility are rechecked under lock. Approval hides the lead, clears next_nag_at and marks outstanding alerts handled. Read-back checks the request marker and alert fields. It never hard deletes or restores a lead.
 
 Converted, signup, company, user, partner attribution, checkout, standing order and Google or platform outbox links block this operation. The fixture uses actual contact queue triggers but does not reproduce the entire production labels subsystem or live workers. Test only. The synthetic acceptance check resets its single archived example before each run and waits 61 seconds between request groups to respect rate limits. Allow one minute after another run.
+
+### Restore an MCP-archived lead
+
+Call `cigcrm_preview_lead_restore` with lead_id. Only an unlinked, eligible lead archived by the same owner's successful, separately approved MCP deletion qualifies. Pass all returned fields except id under expected to `cigcrm_propose_lead_restore`, with lead_id and a new UUID request_key. The snapshot includes the original deletion request and record revision. A separate authenticated owner approval is required. Revision checks, restore, audit linking both requests and request completion share one transaction. Failure to write the audit rolls back the restore. Replays, expiry and another owner are refused. Restoring clears only the deletion marker; it does not restart alerts, reminders, messaging or external jobs. Human read-back verifies the resulting lead and suppressed automation. This is not a general recycle bin for arbitrary historic deletions.
 
 ### Environment display name
 

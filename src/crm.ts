@@ -1,5 +1,6 @@
 /** Isolated CRM profile: no bot tools, raw HTTP, SQL, writes or model confirmation. */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { VERSION } from './version.js';
 import { z } from 'zod';
 
 const scopes = [
@@ -66,7 +67,7 @@ export function buildCrmServer(
   )
     throw new Error('Unknown CRM read scope. Writes are unsupported.');
   const server = new McpServer(
-    { name: profile === 'company' ? 'cigchat-crm-company' : 'cigchat-crm', version: '0.2.0' },
+    { name: profile === 'company' ? 'cigchat-crm-company' : 'cigchat-crm', version: VERSION },
     {
       instructions:
         (profile === 'company'
