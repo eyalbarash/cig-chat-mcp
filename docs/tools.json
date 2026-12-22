@@ -1,6 +1,6 @@
 {
   "package": "@cig-chat/mcp",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "counts": {
     "tools": 284,
     "toolsets": 11,

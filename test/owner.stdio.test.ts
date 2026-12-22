@@ -51,9 +51,43 @@ async function connect(enabled = false, flag = '--crm-owner') {
   return { client, requests };
 }
 describe('owner profile through built CLI stdio', () => {
+  it('exposes bounded catalog/query reads without enabling writes', async () => {
+    const c = await connect();
+    expect(
+      (await c.client.callTool({ name: 'cigcrm_owner_query_catalog', arguments: {} })).isError,
+    ).toBe(false);
+    expect(
+      (
+        await c.client.callTool({
+          name: 'cigcrm_query_owner_records',
+          arguments: { resource: 'clients', q: 'Synthetic', limit: 2 },
+        })
+      ).isError,
+    ).toBe(false);
+    expect(c.requests).toEqual([
+      { method: 'GET', path: '/api/ext/mcp-owner/query', body: null },
+      {
+        method: 'POST',
+        path: '/api/ext/mcp-owner/query',
+        body: { resource: 'clients', q: 'Synthetic', limit: 2, page: 1 },
+      },
+    ]);
+    for (const args of [
+      { resource: 'secrets' },
+      { resource: 'clients', limit: 26 },
+      { resource: 'clients', sql: 'select *' },
+      { resource: 'clients', page: 401 },
+    ])
+      expect(
+        (await c.client.callTool({ name: 'cigcrm_query_owner_records', arguments: args })).isError,
+      ).toBe(true);
+    expect(c.requests).toHaveLength(2);
+  });
   it('does not expose proposals by default', async () => {
     const c = await connect();
     expect((await c.client.listTools()).tools.map((t) => t.name)).toEqual([
+      'cigcrm_owner_query_catalog',
+      'cigcrm_query_owner_records',
       'cigcrm_preview_lead_restore',
       'cigcrm_preview_created_delete',
       'cigcrm_preview_lead_delete',
@@ -71,6 +105,8 @@ describe('owner profile through built CLI stdio', () => {
     const c = await connect(true);
     const names = (await c.client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual([
+      'cigcrm_owner_query_catalog',
+      'cigcrm_query_owner_records',
       'cigcrm_preview_lead_restore',
       'cigcrm_preview_created_delete',
       'cigcrm_preview_lead_delete',
